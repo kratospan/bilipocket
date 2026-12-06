@@ -716,8 +716,14 @@ static int port_vh(void)
 
 static void port_topbar(const UiState *st)
 {
-    fill_rect(0, 0, PW, P_TOP, GLASS);
-    fill_rect(0, P_TOP - 1, PW, 1, RGBA(0xFF, 0xFF, 0xFF, 0x14));
+    if (st->page == PG_RECO) {
+        /* 信息流页：顶栏压在封面上，只留一层向下淡出的暗蒙版（网页版是毛玻璃头，这里用渐变等效） */
+        for (int i = 0; i < 176; i++)
+            fill_rect_a(0, i, PW, 1, 0x000000, 0x96 - 0x96 * i / 176);
+    } else {
+        fill_rect(0, 0, PW, P_TOP, GLASS);
+        fill_rect(0, P_TOP - 1, PW, 1, RGBA(0xFF, 0xFF, 0xFF, 0x14));
+    }
 
     fill_round(22, 25, 50, 50, 16, PINK);
     tbc(47, 50, 32, RGBA(0xFF, 0xFF, 0xFF, 0xFF), "B");
@@ -733,22 +739,6 @@ static void port_topbar(const UiState *st)
 
     fill_circle(rr.x - 84, rr.y + 29, 29, C_CARD2);
     icon_search(rr.x - 84, rr.y + 29, 26, TX2);
-}
-
-static void port_chips(const UiState *st)
-{
-    const char *tabs[5] = { "关注", "推荐", "热门", "影视", "直播" };
-    int x = 34;
-    for (int i = 0; i < 5; i++) {
-        bool on = (i == 1);
-        int sz = on ? 33 : 29;
-        int tw = text_w(tabs[i], sz);
-        if (on) tbv(x, 26, sz, TX, tabs[i]);
-        else    tv(x, 26, sz, RGBA(0xFF, 0xFF, 0xFF, 0x88), tabs[i]);
-        if (on) fill_round(x, 68, 24, 5, 3, PINK);
-        x += tw + 36;
-    }
-    (void)st;
 }
 
 static void port_tabs(const UiState *st)
@@ -792,7 +782,7 @@ static void feed_item(int i, int y0, const UiState *st)
     }
 
     /* 信息块从底栏上沿往上叠，别压到底栏 */
-    int bot = y0 + PH - P_TAB - 34;
+    int bot = y0 + PH - 180 - 12;   /* 对齐 .vinfo{bottom:180px} */
     {
         char like[24], cm[32];
         snprintf(like, sizeof(like), "%s", i == 0 ? "12.4 万" : "3.6 万");
@@ -951,7 +941,7 @@ static void port_me(const UiState *st)
 
     int ly = y + 320;
     const char *mn[5] = { "历史记录", "稍后再看", "我的投稿", "设置", "关于本机" };
-    const char *ms[5] = { "今天看过 12 条", "37 个视频", "6 个视频", "外观 · 播放 · 系统", "BiliPocket 1.5.0" };
+    const char *ms[5] = { "今天看过 12 条", "37 个视频", "6 个视频", "外观 · 播放 · 系统", "BiliPocket 1.5.1" };
     fill_round(x, ly, w, 5 * 132, 36, C_CARD);
     stroke_round(x, ly, w, 5 * 132, 36, 1, RGBA(0xFF, 0xFF, 0xFF, 0x12));
     for (int i = 0; i < 5; i++) {
@@ -1317,8 +1307,8 @@ void ui_draw(UiState *st)
             if (st->show_ctl) draw_bar(st);
         } else if (st->page == PG_RECO) {
             fill_rect(0, 0, PW, PH, C_BG);
-            port_feed(st);
-            port_chips(st);
+            port_feed(st);        /* 整屏单条：封面铺满 0..1280，跟 #v-feed{top:0} 一致 */
+            port_topbar(st);      /* 顶栏是浮在信息流上的玻璃层，不占画面高度 */
             port_tabs(st);
         } else {
             fill_rect(0, 0, PW, PH, C_BG);
