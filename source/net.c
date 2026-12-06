@@ -150,7 +150,7 @@ int net_get(const char *url, const char *referer, char *buf, int cap)
 
 /* ---------------- GET 到文件 ---------------- */
 
-typedef struct { FILE *f; NetProgress cb; long long got; long long total; } Dl;
+typedef struct { FILE *f; NetProgress cb; long long got; long long total; long long flushed; } Dl;
 
 static size_t wr_file(char *p, size_t sz, size_t n, void *ud)
 {
@@ -158,6 +158,11 @@ static size_t wr_file(char *p, size_t sz, size_t n, void *ud)
     size_t add = sz * n;
     size_t w = fwrite(p, 1, add, d->f);
     d->got += (long long)w;
+    /* 每 256KB 落一次盘：播放器是边下边读的，stdio 缓冲不刷出去它就读不到 */
+    if (d->got - d->flushed >= 256 * 1024) {
+        fflush(d->f);
+        d->flushed = d->got;
+    }
     if (d->cb) d->cb(d->got, d->total);
     return w;
 }
@@ -187,7 +192,7 @@ bool net_download(const char *url, const char *referer, const char *path, NetPro
      * 长度对不上，curl 就报 "partial file" 把整段作废 */
     curl_easy_setopt(c, CURLOPT_ACCEPT_ENCODING, NULL);
 
-    Dl d = { f, cb, 0, 0 };
+    Dl d = { f, cb, 0, 0, 0 };
     curl_easy_setopt(c, CURLOPT_WRITEFUNCTION, wr_file);
     curl_easy_setopt(c, CURLOPT_WRITEDATA, &d);
     curl_easy_setopt(c, CURLOPT_XFERINFOFUNCTION, xfer_info);

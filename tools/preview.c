@@ -24,9 +24,14 @@ void player_toggle(void) {}
 void player_seek_rel(double s) { (void)s; }
 void player_seek_abs(double s) { (void)s; }
 int  player_frames(void) { return 0; }
-bool player_has_frame(void) { return false; }
+static int s_pvframe = 0;
+bool player_has_frame(void) { return s_pvframe != 0; }
 void player_blit(void) {}
 const char *player_audio_status(void) { return "ok"; }
+static int s_pvbuf = 0;
+void player_set_live(void) {}
+void player_set_done(void) {}
+bool player_buffering(void) { return s_pvbuf != 0; }
 
 /* libnx 的 pl 服务在电脑上不存在，给空实现，字体走 romfs 点阵兜底 */
 Result plInitialize(PlServiceType t) { (void)t; return 1; }
@@ -90,6 +95,11 @@ int main(int argc, char **argv)
     const char *e_full = getenv("PV_FULL");
     const char *e_vol  = getenv("PV_VOL");
     const char *e_vs   = getenv("PV_VSHOW");
+    const char *e_buf  = getenv("PV_BUFF");
+    if (e_buf) s_pvbuf = atoi(e_buf);
+    const char *e_play = getenv("PV_PLAY");   /* 模拟已在播放（有帧） */
+    if (e_play && atoi(e_play)) { s_pvframe = 1; g_pl.open = true; g_pl.playing = true;
+        g_pl.vw = 640; g_pl.vh = 360; g_pl.dur = 213.0; g_pl.pos = 2.0; }
     int only_mode = e_mode ? atoi(e_mode) : -1;
     int only_page = e_page ? atoi(e_page) : -1;
     int force_sel = e_sel ? atoi(e_sel) : -1;

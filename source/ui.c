@@ -830,6 +830,35 @@ static void land_me(const UiState *st)
 
 static Rect land_video_rect(void) { return R(L_MX, L_MY, 800, 450); }
 
+/* ---- 缓冲动画：一段 330° 的弧，每帧转一点 ---- */
+static float s_spin = 0.0f;
+
+static void spin_draw(int cx, int cy, float sc)
+{
+    enum { N = 24 };
+    float rr = 22.0f * sc, sw = 3.8f * sc;
+    float p[(N + 1) * 2];
+    for (int i = 0; i <= N; i++) {
+        float a = (s_spin + 320.0f * (float)i / (float)N) * 3.14159265f / 180.0f;
+        p[i * 2]     = (float)cx + cosf(a) * rr;
+        p[i * 2 + 1] = (float)cy + sinf(a) * rr;
+    }
+    /* 头亮尾淡：分三段近似渐隐 */
+    path_stroke(0, 0, 1.0f, sw, RGBA(0xFF, 0xFF, 0xFF, 0xF2), p, 15, false);
+    path_stroke(0, 0, 1.0f, sw, RGBA(0xFF, 0xFF, 0xFF, 0xA0), p + 28, 5, false);
+    path_stroke(0, 0, 1.0f, sw, RGBA(0xFF, 0xFF, 0xFF, 0x4A), p + 36, 5, false);
+    /* 圆头收尾，避免折线端点发方 */
+    fill_circle((int)p[0], (int)p[1], sw * 0.5f, RGBA(0xFF, 0xFF, 0xFF, 0xF2));
+}
+
+/* 已有画面但数据没跟上：压暗一层 + 转圈，不打断播放 */
+static void buf_overlay(int x, int y, int w, int h)
+{
+    fill_rect(x, y, w, h, RGBA(0x00, 0x00, 0x00, 0x66));
+    spin_draw(x + w / 2, y + h / 2 - 12, 1.0f);
+    tbc(x + w / 2, y + h / 2 + 28, 15, TX, "缓冲中…");
+}
+
 static void draw_bar(const UiState *st);
 
 /* ---- 横屏全屏：只有视频 + 控件条 ---- */
@@ -838,11 +867,12 @@ static void land_play_full(const UiState *st)
     fill_rect(0, 0, SCR_W, SCR_H, C_BLACK);
     if (g_pl.open && player_has_frame()) {
         player_blit();
+        if (player_buffering()) buf_overlay(0, 0, SCR_W, SCR_H);
     } else if (g_pl.open) {
         fill_rect(0, 0, SCR_W, SCR_H, RGBA(0x08, 0x08, 0x0C, 0xFF));
-        fill_circle(SCR_W / 2, SCR_H / 2 - 16, 32, C_CARD2);
-        icon_play(SCR_W / 2 + 2, SCR_H / 2 - 16, 24, RGBA(0xFF, 0xFF, 0xFF, 0x55));
-        tvc(SCR_W / 2, SCR_H / 2 + 34, 17, TX, "正在加载…");
+        spin_draw(SCR_W / 2, SCR_H / 2 - 16, 1.0f);
+        tvc(SCR_W / 2, SCR_H / 2 + 34, 17, TX,
+            player_buffering() ? "缓冲中…" : "正在加载…");
     } else {
         cover(0, 0, SCR_W, SCR_H, st->vid, 0, C_BLACK, false);
         fill_rect(0, 0, SCR_W, SCR_H, RGBA(0, 0, 0, 0x55));
@@ -865,11 +895,12 @@ static void land_play(const UiState *st)
     fill_round(r.x, r.y, r.w, r.h, 12, C_BLACK);
     if (g_pl.open && player_has_frame()) {
         player_blit();
+        if (player_buffering()) buf_overlay(r.x, r.y, r.w, r.h);
     } else if (g_pl.open) {
         fill_rect(r.x, r.y, r.w, r.h, RGBA(0x08, 0x08, 0x0C, 0xFF));
-        fill_circle(r.x + r.w / 2, r.y + r.h / 2 - 16, 32, C_CARD2);
-        icon_play(r.x + r.w / 2 + 2, r.y + r.h / 2 - 16, 24, RGBA(0xFF, 0xFF, 0xFF, 0x55));
-        tvc(r.x + r.w / 2, r.y + r.h / 2 + 34, 17, TX, "正在加载…");
+        spin_draw(r.x + r.w / 2, r.y + r.h / 2 - 16, 1.0f);
+        tvc(r.x + r.w / 2, r.y + r.h / 2 + 34, 17, TX,
+            player_buffering() ? "缓冲中…" : "正在加载…");
     } else {
         cover(r.x, r.y, r.w, r.h, st->vid, 12, C_BLACK, true);
         fill_rect(r.x, r.y, r.w, r.h, RGBA(0, 0, 0, 0x66));
@@ -1368,11 +1399,12 @@ static void port_play(const UiState *st)
     if (g_pl.open && player_has_frame()) {
         fill_rect(0, 0, PW, vh, C_BLACK);
         player_blit();
+        if (player_buffering()) buf_overlay(0, 0, PW, vh);
     } else if (g_pl.open) {
         fill_rect(0, 0, PW, vh, RGBA(0x08, 0x08, 0x0C, 0xFF));
-        fill_circle(PW / 2, vh / 2 - 16, 32, C_CARD2);
-        icon_play(PW / 2 + 2, vh / 2 - 16, 24, RGBA(0xFF, 0xFF, 0xFF, 0x55));
-        tvc(PW / 2, vh / 2 + 34, 19, TX, "正在加载…");
+        spin_draw(PW / 2, vh / 2 - 16, 1.0f);
+        tvc(PW / 2, vh / 2 + 34, 19, TX,
+            player_buffering() ? "缓冲中…" : "正在加载…");
     } else {
         cover(0, 0, PW, vh, st->vid, 0, C_BLACK, true);
         fill_rect(0, 0, PW, vh, RGBA(0, 0, 0, 0x66));
@@ -1973,6 +2005,8 @@ static void login_dlg(const UiState *st)
 void ui_draw(UiState *st)
 {
     Canvas cv;
+    s_spin += 5.0f;
+    if (s_spin >= 360.0f) s_spin -= 360.0f;
     if (st->mode == MODE_LAND) cv_begin(&cv, SCR_W, SCR_H);
     else                       cv_begin(&cv, PW, PH);
 

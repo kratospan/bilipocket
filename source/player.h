@@ -23,6 +23,13 @@ bool player_open(const char *path, int dx, int dy, int dw, int dh);
 bool player_relayout(int dx, int dy, int dw, int dh); /* 已打开后改显示矩形（重算缩放） */
 void player_step(void);
 void player_close(void);
+
+/* 边下边播：打开前调 player_set_live()，下载结束后调 player_set_done()。
+ * 本地完整文件不需要调用（默认就是 done）。 */
+void player_set_live(void);
+void player_set_done(void);
+/* 是否正在等数据（下载没追上播放位置） */
+bool player_buffering(void);
 void player_toggle(void);
 void player_seek_rel(double sec);
 void player_seek_abs(double sec);

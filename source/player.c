@@ -133,41 +133,71 @@ const char *player_audio_status(void)
     return "ok";
 }
 
-/* ---------------- 内存 AVIO ---------------- */
-
+/* ---------------- 增长中的文件 AVIO ----------------
+ *
+ * 不把整段视频读进内存，而是边下边读：
+ *   - 下载线程往文件尾追加，这里只读「已经落盘」的那一段
+ *   - 读到已下载末尾就返回 EOF，player_step 发现还没下完就清掉 eof 标记，
+ *     下一帧再试，主线程从头到尾不阻塞
+ */
 #define AVIO_SZ (64 * 1024)
 
-static uint8_t *s_mem = NULL;
-static size_t   s_memlen = 0;
-static size_t   s_mempos = 0;
+static FILE *s_fp = NULL;
+static long  s_end = 0;            /* 最近一次探测到的文件长度 */
 static AVIOContext *s_avio = NULL;
+static bool  s_dl_done = true;     /* 下载完成？本地文件恒为 true */
+static bool  s_buffering = false;
 
-static int mem_read(void *opaque, uint8_t *buf, int size)
+void player_set_live(void) { s_dl_done = false; s_buffering = false; }
+void player_set_done(void) { s_dl_done = true; }
+bool player_buffering(void) { return s_buffering; }
+
+static long fp_len(void)
 {
-    (void)opaque;
-    if (size <= 0) return 0;
-    size_t left = (s_memlen > s_mempos) ? (s_memlen - s_mempos) : 0;
-    if (left == 0) return AVERROR_EOF;
-    if ((size_t)size > left) size = (int)left;
-    memcpy(buf, s_mem + s_mempos, (size_t)size);
-    s_mempos += (size_t)size;
-    return size;
+    if (!s_fp) return 0;
+    long save = ftell(s_fp);
+    if (fseek(s_fp, 0, SEEK_END) != 0) return s_end;
+    long n = ftell(s_fp);
+    fseek(s_fp, save, SEEK_SET);
+    return n > 0 ? n : 0;
 }
 
-static int64_t mem_seek(void *opaque, int64_t off, int whence)
+static int f_read(void *opaque, uint8_t *buf, int size)
 {
     (void)opaque;
-    int64_t base;
+    if (size <= 0 || !s_fp) return AVERROR_EOF;
+    long cur = ftell(s_fp);
+    if (cur < 0) return AVERROR_EOF;
+    if (cur >= s_end) {
+        long n = fp_len();
+        if (n > s_end) s_end = n;
+    }
+    if (cur >= s_end) return AVERROR_EOF;      /* 还没下到这儿，先空转 */
+    int want = size;
+    if (cur + want > s_end) want = (int)(s_end - cur);
+    int got = (int)fread(buf, 1, (size_t)want, s_fp);
+    if (got <= 0) return AVERROR_EOF;
+    return got;
+}
+
+static int64_t f_seek(void *opaque, int64_t off, int whence)
+{
+    (void)opaque;
     whence &= ~AVSEEK_FORCE;
-    if (whence == AVSEEK_SIZE) return (int64_t)s_memlen;
+    if (whence == AVSEEK_SIZE) {
+        long n = fp_len();
+        if (n > s_end) s_end = n;
+        return s_end;
+    }
+    if (!s_fp) return -1;
+    long base;
     if (whence == SEEK_SET) base = 0;
-    else if (whence == SEEK_CUR) base = (int64_t)s_mempos;
-    else if (whence == SEEK_END) base = (int64_t)s_memlen;
+    else if (whence == SEEK_CUR) { base = ftell(s_fp); if (base < 0) base = 0; }
+    else if (whence == SEEK_END) base = fp_len();
     else return -1;
-    int64_t pos = base + off;
+    long pos = base + (long)off;
     if (pos < 0) pos = 0;
-    if (pos > (int64_t)s_memlen) pos = (int64_t)s_memlen;
-    s_mempos = (size_t)pos;
+    if (fseek(s_fp, pos, SEEK_SET) != 0) return -1;
     return pos;
 }
 
@@ -187,33 +217,24 @@ static bool avio_create(void)
     avio_destroy();
     uint8_t *buf = (uint8_t *)av_malloc(AVIO_SZ);
     if (!buf) return false;
-    AVIOContext *a = avio_alloc_context(buf, AVIO_SZ, 0, NULL, mem_read, NULL, mem_seek);
+    AVIOContext *a = avio_alloc_context(buf, AVIO_SZ, 0, NULL, f_read, NULL, f_seek);
     if (!a) { av_free(buf); return false; }
     a->seekable = AVIO_SEEKABLE_NORMAL;
     s_avio = a;
     return true;
 }
 
-static bool mem_load(const char *path, char *why, size_t whysz)
+/* 只打开文件句柄，不读内容 */
+static bool file_open(const char *path, char *why, size_t whysz)
 {
-    FILE *f = fopen(path, "rb");
-    if (!f) { snprintf(why, whysz, "fopen 失败"); return false; }
-    fseek(f, 0, SEEK_END);
-    long n = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    if (n <= 0) { fclose(f); snprintf(why, whysz, "文件为空"); return false; }
-
-    size_t cap = ((size_t)n + 0xFFFu) & ~(size_t)0xFFFu;
-    uint8_t *buf = (uint8_t *)memalign(0x1000, cap);
-    if (!buf) { fclose(f); snprintf(why, whysz, "内存不足 %ld", n); return false; }
-    size_t got = fread(buf, 1, (size_t)n, f);
-    fclose(f);
-    if (got != (size_t)n) { free(buf); snprintf(why, whysz, "读取不完整"); return false; }
-
-    armDCacheFlush(buf, cap);
-    s_mem = buf;
-    s_memlen = got;
-    s_mempos = 0;
+    s_fp = fopen(path, "rb");
+    if (!s_fp) { snprintf(why, whysz, "fopen 失败"); return false; }
+    s_end = fp_len();
+    if (s_end <= 0) {
+        fclose(s_fp); s_fp = NULL;
+        snprintf(why, whysz, "文件为空");
+        return false;
+    }
     return true;
 }
 
@@ -233,8 +254,9 @@ static void release_all(void)
     s_fmt = NULL; s_vctx = NULL; s_actx = NULL;
     s_vi = s_ai = -1;
     avio_destroy();
-    if (s_mem) { free(s_mem); s_mem = NULL; }
-    s_memlen = 0; s_mempos = 0;
+    if (s_fp) { fclose(s_fp); s_fp = NULL; }
+    s_end = 0;
+    s_buffering = false;
     s_have_frame = false;
     s_rgba_ls = 0;
     audio_exit();
@@ -259,7 +281,7 @@ bool player_open(const char *path, int dx, int dy, int dw, int dh)
     snprintf(g_pl.path, sizeof(g_pl.path), "%s", path ? path : "(null)");
 
     char why[96] = "";
-    if (!mem_load(path, why, sizeof(why))) {
+    if (!file_open(path, why, sizeof(why))) {
         snprintf(g_pl_err, sizeof(g_pl_err), "读文件失败: %s", why);
         release_all();
         return false;
@@ -473,9 +495,16 @@ void player_step(void)
 
         int ret = av_read_frame(s_fmt, s_pkt);
         if (ret < 0) {
-            seek_to(0.0);                                 /* 循环播放 */
+            if (!s_dl_done) {
+                /* 只是下载还没追上播放位置：清掉 EOF 标记，下一帧接着试 */
+                if (s_fmt->pb) s_fmt->pb->eof_reached = 0;
+                s_buffering = true;
+                return;
+            }
+            seek_to(0.0);                                 /* 本地文件：循环播放 */
             return;
         }
+        s_buffering = false;
 
         if (s_pkt->stream_index == s_vi && s_vctx && s_sws) {
             if (avcodec_send_packet(s_vctx, s_pkt) >= 0) {

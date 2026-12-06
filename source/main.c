@@ -116,6 +116,15 @@ static void box_for_mode(void)
     }
 }
 
+static u64 s_try_ms = 0;
+
+static long file_size(const char *p)
+{
+    struct stat st;
+    if (stat(p, &st) != 0) return 0;
+    return (long)st.st_size;
+}
+
 static void dl_progress(long long got, long long total)
 {
     (void)total;   /* CDN 重定向后 Content-Length 会重算，百分比不可信，只报已下大小 */
@@ -188,6 +197,8 @@ static void open_video(int idx)
     s_load_err[0] = '\0';
     box_for_mode();
 
+    player_set_done();
+
     if (!g_net_ok) {
         log_line("net 未就绪，退回本地演示片");
         /* 退回内置演示片，至少能验证解码与播放 */
@@ -207,6 +218,8 @@ static void open_video(int idx)
 
     net_cancel();      /* 上一个还在下就先叫停 */
     load_stop();
+    player_set_live(); /* 告诉播放器：文件还会长，读不到就等，别当结尾 */
+    s_try_ms = 0;
     s_load_idx = idx;
     snprintf(g_load_msg, sizeof(g_load_msg), "正在连接…");
     s_load_state = LOAD_RUN;
@@ -221,22 +234,40 @@ static void open_video(int idx)
     log_line("open net idx=%d bvid=%s", idx, V_BVID[idx] ? V_BVID[idx] : "-");
 }
 
-/* 主循环每帧调一次：下载完成后在这里开播放器（主线程） */
+/* 主循环每帧调一次：下载到够解码就开播，剩下的边播边下 */
 static void load_poll(void)
 {
+    /* 文件里有半兆左右就够 FFmpeg 认出封装和轨道，先播起来 */
+    if (s_load_state == LOAD_RUN && !g_pl.open && now_ms() - s_try_ms > 400) {
+        if (file_size(s_dl_path) >= 512 * 1024) {
+            s_try_ms = now_ms();
+            if (player_open(s_dl_path, s_box_x, s_box_y, s_box_w, s_box_h)) {
+                layout_video();
+                log_line("live play %dx%d @%ldKB", g_pl.vw, g_pl.vh,
+                         file_size(s_dl_path) / 1024);
+            } else {
+                log_line("live open retry: %s", g_pl_err);
+            }
+        }
+    }
+
     if (s_load_state == LOAD_OK) {
         s_load_state = LOAD_IDLE;
         load_stop();
-        if (player_open(s_dl_path, s_box_x, s_box_y, s_box_w, s_box_h)) {
-            layout_video();
-            log_line("play ok %dx%d  %s", g_pl.vw, g_pl.vh, s_dl_path);
-        } else {
-            snprintf(s_load_err, sizeof(s_load_err), "%s", g_pl_err);
-            log_line("player_open fail: %s", g_pl_err);
+        player_set_done();          /* 后面的字节都齐了，读到文件尾就是真结束 */
+        if (!g_pl.open) {
+            if (player_open(s_dl_path, s_box_x, s_box_y, s_box_w, s_box_h)) {
+                layout_video();
+                log_line("play ok %dx%d  %s", g_pl.vw, g_pl.vh, s_dl_path);
+            } else {
+                snprintf(s_load_err, sizeof(s_load_err), "%s", g_pl_err);
+                log_line("player_open fail: %s", g_pl_err);
+            }
         }
     } else if (s_load_state == LOAD_FAIL) {
         s_load_state = LOAD_IDLE;
         load_stop();
+        player_set_done();          /* 半截文件：播到断点为止 */
     }
 }
 
@@ -244,6 +275,7 @@ static void close_video(void)
 {
     if (s_load_state == LOAD_RUN) { net_cancel(); load_stop(); }
     player_close();
+    player_set_done();
     st.page = (st.prev == PG_PLAY) ? PG_RECO : st.prev;
     st.sy = 0;
 }
@@ -620,7 +652,7 @@ int main(int argc, char **argv)
     /* 缓存目录：日志和下载的片源都放这里 */
     mkdir("sdmc:/switch/bilipocket", 0777);
 
-    log_line("==== boot %s ====", "1.6.0");
+    log_line("==== boot %s ====", "1.6.1");
     log_line("romfs %d  font %s", g_romfs ? 1 : 0, font_status());
 
     g_net_ok = net_init();
