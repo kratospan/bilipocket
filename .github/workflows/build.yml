@@ -58,6 +58,7 @@ jobs:
           git checkout --orphan ci-log-holder 2>/dev/null || true
           git rm -r --cached . >/dev/null 2>&1 || true
           git add -f ciout.log
+          if [ -f BiliPocket.nro ]; then git add -f BiliPocket.nro; fi
           git commit -m "ci log $(date -u +%FT%TZ)" || true
           git push -f origin HEAD:ci-log
 
