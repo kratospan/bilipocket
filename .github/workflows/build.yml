@@ -42,12 +42,19 @@ jobs:
       - name: Publish build log
         if: always()
         continue-on-error: true
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: diag
-          name: diag
-          body: build log
-          files: build.log
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name CI
+          git config user.email ci@example.com
+          git remote set-url origin https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git
+          if [ -f build.log ]; then cp build.log ciout.log; else echo "no build.log" > ciout.log; fi
+          git checkout --orphan ci-log-holder 2>/dev/null || true
+          git rm -r --cached . >/dev/null 2>&1 || true
+          git add -f ciout.log
+          git commit -m "ci log $(date -u +%FT%TZ)" || true
+          git push -f origin HEAD:ci-log
 
       - name: Upload nro artifact
         uses: actions/upload-artifact@v4
