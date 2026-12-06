@@ -579,7 +579,6 @@ static void land_me(const UiState *st)
     stroke_round(x, y, w, 188, 26, 1, RGBA(0xFF, 0xFF, 0xFF, 0x14));
     fill_circle(x + w - 40, y + 94, 104, RGBA(0xFB, 0x72, 0x99, 0x14));
     stroke_circle(x + w - 40, y + 94, 104, 4, RGBA(0xFB, 0x72, 0x99, 0x2C));
-    tbc(x + w - 40, y + 94, 86, RGBA(0xFB, 0x72, 0x99, 0x55), "大");
 
     fill_circle(x + 32 + 43, y + 94, 43, C_CARD2);
     stroke_circle(x + 32 + 43, y + 94, 43, 2, RGBA(0xFB, 0x72, 0x99, 0x66));
@@ -714,6 +713,108 @@ static int port_vh(void)
     return vh;
 }
 
+/* ---- 顶栏 / 底栏图标：全部按网页版 SVG 折线抄下来，24 viewBox 描边 ---- */
+
+static void ic_tri(float ox, float oy, float sc, u32 c)
+{   /* M9 6.3 v11.4 l9.4 -5.7 z */
+    fill_tri((int)(ox + 9 * sc), (int)(oy + 6.3f * sc),
+             (int)(ox + 9 * sc), (int)(oy + 17.7f * sc),
+             (int)(ox + 18.4f * sc), (int)(oy + 12 * sc), c);
+}
+
+static void ic_search(float ox, float oy, float sc, u32 c)
+{
+    float sw = 2.1f * sc;
+    stroke_circle((int)(ox + 11 * sc + .5f), (int)(oy + 11 * sc + .5f), (int)(7 * sc), (int)sw, c);
+    float p[4] = { 16.5f, 16.5f, 21, 21 };
+    path_stroke((int)ox, (int)oy, sc, sw, c, p, 2, 0);
+}
+
+static void ic_sun(float ox, float oy, float sc, u32 c)
+{
+    float sw = 1.7f * sc;
+    stroke_circle((int)(ox + 12 * sc + .5f), (int)(oy + 12 * sc + .5f), (int)(4.2f * sc), (int)(sw + 0.4f), c);
+    /* 8 根射线，每根单独描边（不能连成一条折线，否则会穿过圆心） */
+    for (int i = 0; i < 8; i++) {
+        float a = (float)i * 3.14159265f / 4.0f;
+        float p[4] = { 12 + 7.4f * cosf(a), 12 + 7.4f * sinf(a),
+                       12 + 9.6f * cosf(a), 12 + 9.6f * sinf(a) };
+        path_stroke((int)ox, (int)oy, sc, sw, c, p, 2, 0);
+    }
+}
+
+static void ic_rot(float ox, float oy, float sc, u32 c)
+{   /* 竖机 + 横机两块，横机先用底色遮罩再描边（网页版 fill:var(--card2)） */
+    float sw = 1.8f * sc;
+    stroke_round((int)(ox + 12.6f * sc), (int)(oy + 2.2f * sc), (int)(8.2f * sc), (int)(14 * sc),
+                 (int)(2.2f * sc), (int)sw, c);
+    int x = (int)(ox + 0.6f * sc), y = (int)(oy + 9.4f * sc);
+    int w = (int)(13 * sc), h = (int)(7.6f * sc), r = (int)(2.2f * sc);
+    fill_round(x, y, w, h, r, C_CARD2);
+    stroke_round(x, y, w, h, r, (int)sw, c);
+}
+
+static void ic_home(float ox, float oy, float sc, u32 c)
+{   /* M3.5 10.2 L12 3.5 L20.5 10.2 V20 a1 1 0 01-1 1h-15 a1 1 0 01-1-1 v-9.8z */
+    float p[16] = { 4.5f, 20.5f, 3.5f, 19.5f, 3.5f, 10.2f, 12, 3.5f,
+                    20.5f, 10.2f, 20.5f, 19.5f, 19.5f, 20.5f, 4.5f, 20.5f };
+    path_stroke((int)ox, (int)oy, sc, 1.9f * sc, c, p, 8, 1);
+}
+
+static void ic_grid(float ox, float oy, float sc, u32 c)
+{
+    float sw = 1.9f * sc;
+    for (int i = 0; i < 4; i++) {
+        float bx = (i & 1) ? 13.5f : 3.5f, by = (i & 2) ? 13.5f : 3.5f;
+        stroke_round((int)(ox + bx * sc), (int)(oy + by * sc), (int)(7 * sc), (int)(7 * sc),
+                     (int)(1.6f * sc), (int)(sw - 0.4f), c);
+    }
+}
+
+static void ic_dyn(float ox, float oy, float sc, u32 c)
+{   /* 圆 + 圈里的小三角，都是描边 */
+    float sw = 1.9f * sc;
+    stroke_circle((int)(ox + 12 * sc + .5f), (int)(oy + 12 * sc + .5f), (int)(8.5f * sc), (int)sw, c);
+    float p[6] = { 10, 8.5f, 16, 12, 10, 15.5f };
+    path_stroke((int)ox, (int)oy, sc, sw, c, p, 3, 1);
+}
+
+static void ic_fav(float ox, float oy, float sc, u32 c)
+{   /* 书签绶带：M6.5 4.2 h11 a1 1 0 011 1 v15 l-6.5-4.3 L5.5 20.2 v-15 a1 1 0 011-1z */
+    float sw = 1.9f * sc;
+    float p[16] = { 6.5f, 4.2f, 17.5f, 4.2f, 18.5f, 5.2f, 18.5f, 20.2f,
+                    12, 15.9f, 5.5f, 20.2f, 5.5f, 5.2f, 6.5f, 4.2f };
+    path_stroke((int)ox, (int)oy, sc, sw, c, p, 8, 1);
+}
+
+static void ic_me(float ox, float oy, float sc, u32 c)
+{
+    float sw = 1.9f * sc;
+    stroke_circle((int)(ox + 12 * sc + .5f), (int)(oy + 8.5f * sc + .5f), (int)(3.8f * sc), (int)sw, c);
+    float p[50];
+    int n = 0;
+    for (int i = 0; i <= 24; i++) {
+        float t = 3.14159265f * (float)i / 24.0f;
+        p[n++] = 12.0f + 7.5f * cosf(t);
+        p[n++] = 20.5f - 6.3f * sinf(t);
+    }
+    path_stroke((int)ox, (int)oy, sc, sw, c, p, n / 2, 0);
+}
+
+static const char *PORT_TTL[6] = { "推荐", "分区", "动态", "收藏", "我的", "播放" };
+
+static int port_ttl_idx(const UiState *st)
+{
+    switch (st->page) {
+    case PG_RECO: return 0;
+    case PG_SECT: return 1;
+    case PG_DYN:  return 2;
+    case PG_FAV:  return 3;
+    case PG_ME:   return 4;
+    default:      return 5;
+    }
+}
+
 static void port_topbar(const UiState *st)
 {
     if (st->page == PG_RECO) {
@@ -725,20 +826,36 @@ static void port_topbar(const UiState *st)
         fill_rect(0, P_TOP - 1, PW, 1, RGBA(0xFF, 0xFF, 0xFF, 0x14));
     }
 
-    fill_round(22, 25, 50, 50, 16, PINK);
-    tbc(47, 50, 32, RGBA(0xFF, 0xFF, 0xFF, 0xFF), "B");
-    tbv(86, 50, 32, TX, "哔哩口袋");
+    /* 左：50×50 圆角 16 粉方块 + 白色播放三角（M9 6.3 v11.4 l9.4 -5.7z） */
+    fill_round(22, 25, 50, 50, 16, RGBA(0xFB, 0x72, 0x99, 0xFF));
+    fill_round(23, 26, 48, 22, 14, RGBA(0xFF, 0x93, 0xB4, 0x50));
+    ic_tri(22 + 10, 25 + 10, 30.0f / 24.0f, RGBA(0xFF, 0xFF, 0xFF, 0xFF));
 
-    Rect rr = port_rot();
-    fill_circle(rr.x + 29, rr.y + 29, 29, C_CARD2);
-    icon_rotate(rr.x + 29, rr.y + 29, 26, TX2);
+    /* 页面标题，margin-left 14 */
+    tbv(86, 50, 32, TX, PORT_TTL[port_ttl_idx(st)]);
 
-    fill_circle(rr.x - 42, rr.y + 29, 29, C_CARD2);
-    if (st->logged) icon_me(rr.x - 42, rr.y + 29, 30, TX2);
-    else tvc(rr.x - 42, rr.y + 26, 20, TX2, "游");
+    /* 右：搜索 / 登录（未登录）或头像 / 主题 / 旋转，gap 13，右留 22 */
+    int by = 21;                       /* (100-58)/2 */
+    int rx = PW - 22;
 
-    fill_circle(rr.x - 84, rr.y + 29, 29, C_CARD2);
-    icon_search(rr.x - 84, rr.y + 29, 26, TX2);
+    rx -= 58; fill_circle(rx + 29, by + 29, 29, C_CARD2);
+    ic_rot(rx + 12, by + 12, 34.0f / 24.0f, TX2);   rx -= 13;
+    rx -= 58; fill_circle(rx + 29, by + 29, 29, C_CARD2);
+    ic_sun(rx + 14, by + 14, 30.0f / 24.0f, TX2);   rx -= 13;
+    if (!st->logged) {
+        int lw = text_w("登录", 22) + 44;
+        if (lw < 88) lw = 88;
+        fill_round(rx - lw, by, lw, 58, 29, PINK);
+        tbc(rx - lw / 2, by + 29, 22, RGBA(0xFF, 0xFF, 0xFF, 0xFF), "登录");
+        rx -= lw + 13;
+    } else {
+        rx -= 58;
+        fill_circle(rx + 29, by + 29, 29, C_CARD2);
+        icon_me(rx + 29, by + 29, 26, TX2);
+        rx -= 13;
+    }
+    rx -= 58; fill_circle(rx + 29, by + 29, 29, C_CARD2);
+    ic_search(rx + 14, by + 14, 30.0f / 24.0f, TX2);
 }
 
 static void port_tabs(const UiState *st)
@@ -750,14 +867,16 @@ static void port_tabs(const UiState *st)
         int cx = 72 + i * 144;
         bool on = (i == st->nav);
         u32 col = on ? PINK : TX3;
-        int iy = y0 + 28;
-        if (i == 0) icon_home(cx, iy, 36, col);
-        else if (i == 1) icon_grid(cx, iy, 34, col);
-        else if (i == 2) icon_dyn(cx, iy, 34, col);
-        else if (i == 3) icon_fav(cx, iy, 32, col);
-        else icon_me(cx, iy, 34, col);
-        if (on) tbc(cx, y0 + 74, 19, col, NAV_TXT[i]);
-        else    tvc(cx, y0 + 74, 19, col, NAV_TXT[i]);
+        int iy = y0 + 10;                    /* padding-top:10 */
+        float sc = 36.0f / 24.0f;
+        int ox = cx - 18;
+        if (i == 0)      ic_home(ox, iy, sc, col);
+        else if (i == 1) ic_grid(ox, iy, sc, col);
+        else if (i == 2) ic_dyn(ox, iy, sc, col);
+        else if (i == 3) ic_fav(ox, iy, sc, col);
+        else             ic_me(ox, iy, sc, col);
+        if (on) tbc(cx, iy + 36 + 5 + 10, 19, col, NAV_TXT[i]);
+        else    tvc(cx, iy + 36 + 5 + 10, 19, col, NAV_TXT[i]);
     }
 }
 
@@ -916,7 +1035,6 @@ static void port_me(const UiState *st)
     stroke_round(x, y, w, 300, 26, 1, RGBA(0xFF, 0xFF, 0xFF, 0x14));
     fill_circle(x + w - 20, y + 100, 100, RGBA(0xFB, 0x72, 0x99, 0x14));
     stroke_circle(x + w - 20, y + 100, 100, 4, RGBA(0xFB, 0x72, 0x99, 0x2C));
-    tbc(x + w - 20, y + 100, 84, RGBA(0xFB, 0x72, 0x99, 0x55), "大");
 
     fill_circle(x + 91, y + 91, 59, C_CARD2);
     stroke_circle(x + 91, y + 91, 59, 3, RGBA(0xFF, 0xFF, 0xFF, 0xD8));
@@ -941,7 +1059,7 @@ static void port_me(const UiState *st)
 
     int ly = y + 320;
     const char *mn[5] = { "历史记录", "稍后再看", "我的投稿", "设置", "关于本机" };
-    const char *ms[5] = { "今天看过 12 条", "37 个视频", "6 个视频", "外观 · 播放 · 系统", "BiliPocket 1.5.1" };
+    const char *ms[5] = { "今天看过 12 条", "37 个视频", "6 个视频", "外观 · 播放 · 系统", "BiliPocket 1.5.2" };
     fill_round(x, ly, w, 5 * 132, 36, C_CARD);
     stroke_round(x, ly, w, 5 * 132, 36, 1, RGBA(0xFF, 0xFF, 0xFF, 0x12));
     for (int i = 0; i < 5; i++) {
@@ -1181,12 +1299,26 @@ UiHit ui_hit(const UiState *st, int x, int y)
             return h;
         }
     } else {
-        bool feed = (st->page == PG_RECO);
-        if (!feed && y < P_TOP) {
-            Rect rr = port_rot();
-            if (rect_hit(rr.x, rr.y, rr.w, rr.h, x, y)) { h.kind = HIT_ROTATE; return h; }
-            if (rect_hit(rr.x - 58, rr.y, 58, rr.h, x, y)) { h.kind = HIT_LOGIN; return h; }
-            if (rect_hit(rr.x - 116, rr.y, 58, rr.h, x, y)) { h.kind = HIT_SEARCH; return h; }
+        if (y < P_TOP) {
+            /* 顶栏四个钮：旋转 / 主题 / 登录(或头像) / 搜索，顺序与 port_topbar 一致 */
+            int rx = PW - 22;
+            rx -= 58;
+            if (rect_hit(rx, 21, 58, 58, x, y)) { h.kind = HIT_ROTATE; return h; }
+            rx -= 13 + 58;
+            if (rect_hit(rx, 21, 58, 58, x, y)) return h;   /* 主题钮：原生端暂无主题切换，先不吃动作 */
+            rx -= 13;
+            if (!st->logged) {
+                int lw = text_w("登录", 22) + 44;
+                if (lw < 88) lw = 88;
+                if (rect_hit(rx - lw, 21, lw, 58, x, y)) { h.kind = HIT_LOGIN; return h; }
+                rx -= lw + 13;
+            } else {
+                rx -= 58;
+                if (rect_hit(rx, 21, 58, 58, x, y)) { h.kind = HIT_AVATAR; return h; }
+                rx -= 13;
+            }
+            rx -= 58;
+            if (rect_hit(rx, 21, 58, 58, x, y)) { h.kind = HIT_SEARCH; return h; }
             return h;
         }
         if (y >= PH - P_TAB) {

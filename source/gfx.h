@@ -34,6 +34,7 @@ void v_gradient(int x, int y, int w, int h, u32 top, u32 bottom);
 void put_px(int x, int y, u32 c);
 void fill_tri(int x1, int y1, int x2, int y2, int x3, int y3, u32 c);
 void round_mask(int x, int y, int w, int h, int r, u32 bg); /* 把圆角外的四角涂成 bg */
+void path_stroke(int ox, int oy, float sc, float sw, u32 c, const float *p, int n, int closed);
 
 /* 字体 */
 bool font_load(const char *atlas_path); /* 优先系统共享字体，其次该点阵图集 */

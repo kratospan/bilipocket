@@ -823,3 +823,45 @@ void present(Framebuffer *fb, bool rot90)
     }
     framebufferEnd(fb);
 }
+
+/* 折线描边：pts 是 24 单位 viewBox 里的 (x,y) 对，sc = 目标边长/24 */
+void path_stroke(int ox, int oy, float sc, float sw, u32 c, const float *p, int n, int closed)
+{
+    if (n < 2) return;
+    float hw = sw * 0.5f;
+    float minx = 1e9f, miny = 1e9f, maxx = -1e9f, maxy = -1e9f;
+    for (int i = 0; i < n; i++) {
+        float X = ox + p[i * 2] * sc, Y = oy + p[i * 2 + 1] * sc;
+        if (X < minx) minx = X;
+        if (X > maxx) maxx = X;
+        if (Y < miny) miny = Y;
+        if (Y > maxy) maxy = Y;
+    }
+    int x0 = (int)(minx - hw) - 1, x1 = (int)(maxx + hw) + 2;
+    int y0 = (int)(miny - hw) - 1, y1 = (int)(maxy + hw) + 2;
+    if (x0 < 0) x0 = 0;
+    if (y0 < 0) y0 = 0;
+    if (x1 > g_cv.w) x1 = g_cv.w;
+    if (y1 > g_cv.h) y1 = g_cv.h;
+    int segs = closed ? n : n - 1;
+    for (int py = y0; py < y1; py++) {
+        float fy = (float)py + 0.5f;
+        for (int px = x0; px < x1; px++) {
+            float fx = (float)px + 0.5f, best = 1e9f;
+            for (int s = 0; s < segs; s++) {
+                int a = s % n, b = (s + 1) % n;
+                float ax = ox + p[a * 2] * sc, ay = oy + p[a * 2 + 1] * sc;
+                float bx = ox + p[b * 2] * sc, by = oy + p[b * 2 + 1] * sc;
+                float vx = bx - ax, vy = by - ay, wx = fx - ax, wy = fy - ay;
+                float L = vx * vx + vy * vy;
+                float t = (L > 0.0001f) ? (wx * vx + wy * vy) / L : 0.0f;
+                if (t < 0) t = 0;
+                if (t > 1) t = 1;
+                float dx = wx - vx * t, dy = wy - vy * t;
+                float d = sqrtf(dx * dx + dy * dy);
+                if (d < best) best = d;
+            }
+            blend_cov(px, py, c, cov(best - hw));
+        }
+    }
+}
