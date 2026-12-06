@@ -11,6 +11,7 @@
 #include "ui.h"
 
 Player g_pl;
+char g_load_msg[96] = "";
 char g_pl_err[160] = "";
 
 /* ui.c / main.c 会引用的玩家接口，这里给最简实现 */
@@ -81,20 +82,43 @@ int main(int argc, char **argv)
     memset(&g_pl, 0, sizeof(g_pl));
     g_pl.volume = 0.7f;
 
+    /* 可选：PV_MODE / PV_PAGE / PV_SEL 只渲染单张，便于看不同选中态 */
+    const char *e_mode = getenv("PV_MODE");
+    const char *e_page = getenv("PV_PAGE");
+    const char *e_sel  = getenv("PV_SEL");
+    const char *e_dlg  = getenv("PV_DLG");
+    const char *e_full = getenv("PV_FULL");
+    const char *e_vol  = getenv("PV_VOL");
+    const char *e_vs   = getenv("PV_VSHOW");
+    int only_mode = e_mode ? atoi(e_mode) : -1;
+    int only_page = e_page ? atoi(e_page) : -1;
+    int force_sel = e_sel ? atoi(e_sel) : -1;
+    int force_dlg = e_dlg ? atoi(e_dlg) : 0;
+    int force_full = e_full ? atoi(e_full) : 0;
+    int force_vol = e_vol ? atoi(e_vol) : -1;
+    int force_vs  = e_vs ? atoi(e_vs) : 0;
+
     for (int mode = 0; mode < 2; mode++) {
-        for (int page = 0; page <= 5; page++) {
+        for (int page = 0; page <= 7; page++) {
+            if (only_mode >= 0 && mode != only_mode) continue;
+            if (only_page >= 0 && page != only_page) continue;
             UiState st;
             memset(&st, 0, sizeof(st));
             st.mode = (mode == 0) ? MODE_LAND : MODE_PORT;
             st.page = (Page)page;
             st.prev = PG_RECO;
             st.nav = (page > 4) ? 0 : page;
-            st.sel = 1;
+            st.sel = (force_sel >= 0) ? force_sel : 1;
             st.vid = 0;
             st.cat = 1;
             st.show_ctl = true;
+            st.dlg = force_dlg;
+            st.full = force_full;
+            st.vol_show = force_vs;
+            if (force_vol >= 0) g_pl.volume = (float)force_vol / 100.0f;
+            if (force_full && page == 5) st.show_ctl = (getenv("PV_CTL") ? atoi(getenv("PV_CTL")) : 1);
             g_pl.open = false;
-            if (page == 5) {
+            if (page == 5 && !force_full) {
                 g_pl.open = true;
                 g_pl.playing = true;
                 g_pl.dur = 8.0;
@@ -111,7 +135,18 @@ int main(int argc, char **argv)
             ui_draw(&st);
 
             char fn[256];
-            snprintf(fn, sizeof(fn), "%s/%s_%d.bmp", dir, mode == 0 ? "land" : "port", page);
+            if (only_page >= 0)
+                snprintf(fn, sizeof(fn), "%s/%s_%d_s%d%s%s%s.bmp", dir, mode == 0 ? "land" : "port", page, st.sel,
+                         force_dlg ? "_dlg" : "",
+                         force_full ? (st.show_ctl ? "_full" : "_fulln") : "",
+                         force_vs ? "_vs" : "");
+                if (force_vol >= 0) { char t[8]; snprintf(t, sizeof(t), "_v%d", force_vol);
+                    size_t n = strlen(fn);
+                    if (n > 4 && strcmp(fn + n - 4, ".bmp") == 0) {
+                        fn[n - 4] = 0; strcat(fn, t); strcat(fn, ".bmp");
+                    } }
+            else
+                snprintf(fn, sizeof(fn), "%s/%s_%d.bmp", dir, mode == 0 ? "land" : "port", page);
             write_bmp(fn, g_cv.w, g_cv.h);
             printf("wrote %s (%dx%d)\n", fn, g_cv.w, g_cv.h);
         }

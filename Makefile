@@ -19,7 +19,7 @@ ROMFS       :=  romfs
 
 APP_TITLE   :=  BiliPocket
 APP_AUTHOR  :=  Kratospan
-APP_VERSION := 1.5.4
+APP_VERSION := 1.6.0
 
 # 菜单图标：仓库根目录的 icon.jpg（nacptool 的 --icon 必须排在 outfile 之后）
 APP_ICON    :=  $(TOPDIR)/icon.jpg
@@ -39,7 +39,7 @@ ASFLAGS :=  -g $(ARCH)
 LDFLAGS  =  -specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
 
 # FFmpeg 静态库：依赖者在前，-lnx 与 -lm 收尾（与已跑通的 Switch-URL-Player 保持一致）
-LIBS    :=  -lavformat -lavcodec -lswscale -lswresample -lavutil \
+LIBS    :=  -lcurl -lavformat -lavcodec -lswscale -lswresample -lavutil \
             -lz -lbz2 -lmbedtls -lmbedcrypto -lmbedx509 \
             -lass -lfreetype -lfribidi -ldav1d \
             -lnx -lm

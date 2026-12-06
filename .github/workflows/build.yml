@@ -27,6 +27,8 @@ jobs:
           dkp-pacman -Syu --noconfirm || true
           dkp-pacman -S --needed --noconfirm switch-ffmpeg || true
           dkp-pacman -S --needed --noconfirm switch-zlib switch-bzip2 || true
+          dkp-pacman -S --needed --noconfirm switch-curl switch-mbedtls || true
+          dkp-pacman -Sl 2>/dev/null | grep -i curl || true
 
       - name: Build
         run: |

@@ -234,18 +234,29 @@ void round_mask(int x, int y, int w, int h, int r, u32 bg)
     if (r * 2 > h) r = h / 2;
     double cx = x + w / 2.0, cy = y + h / 2.0;
     double bx = w / 2.0 - r, by = h / 2.0 - r;
-    double ro = r + 1.0;
+    double ro = r + 1.5;
     for (int py = y; py < y + h; py++) {
-        if (py + 0.5 > cy - by && py + 0.5 < cy + by) continue;   /* 中间整行不受影响 */
+        if (py + 0.5 > cy - by && py + 0.5 < cy + by) continue;
         double dy = fabs(py + 0.5 - cy) - by;
         double ay = dy > 0 ? dy : 0.0;
         for (int px = x; px < x + w; px++) {
             double dx = fabs(px + 0.5 - cx) - bx;
             if (dx <= 0 && dy <= 0) continue;
             double ax = dx > 0 ? dx : 0.0;
-            double d2 = ax * ax + ay * ay;
-            if (d2 >= ro * ro) continue;
-            int a = cov(sqrt(d2) - r);
+            /* 圆外很远的像素必须整块涂成背景色；原来这里 continue 会漏掉，
+               只在圆边 1.5px 的一圈被抹黑，外侧仍留着卡片的方角 */
+            if (ax * ax + ay * ay >= ro * ro) { blend_cov(px, py, bg, 255); continue; }
+            /* 4×4 超采样求覆盖率，1px 内平滑过渡，圆角不会出现硬阶梯 */
+            int hit = 0;
+            for (int sy = 0; sy < 4; sy++) {
+                for (int sx = 0; sx < 4; sx++) {
+                    double sxp = px + (sx + 0.5) / 4.0, syp = py + (sy + 0.5) / 4.0;
+                    double ddx = fabs(sxp - cx) - bx, ddy = fabs(syp - cy) - by;
+                    double aax = ddx > 0 ? ddx : 0.0, aay = ddy > 0 ? ddy : 0.0;
+                    if (aax * aax + aay * aay <= (double)r * r) hit++;
+                }
+            }
+            int a = hit * 255 / 16;
             if (a < 255) blend_cov(px, py, bg, 255 - a);
         }
     }
@@ -866,24 +877,54 @@ void path_stroke(int ox, int oy, float sc, float sw, u32 c, const float *p, int 
     }
 }
 
-/* 文字视觉竖直中线：给定 cy，text() 要传的 y = cy - text_mid(size)。
-   用「中」字的实际墨迹 bbox 求中线（换字体也准，不靠 em 比例猜），
-   再让墨迹中心落在 cy 偏下 0.075em —— 这是浏览器把行盒居中的实际观感，
-   拿 demo 截图逐像素量出来的（22px 时字心比胶囊中心低 2px）。 */
-int text_mid(int size)
+/* 整串文字的墨迹中线：给定 cy，text() 要传 y = cy - text_ink_mid(s,size)。
+   不再用 em 比例或 ascent/descent 推算——直接扫这串字里每个字形的 yoff..yoff+bh，
+   得到真正会被画出来的像素上下边界。换任何字体、任何字号都精确居中。 */
+int text_ink_mid(const char *s, int size)
 {
     if (size < 6) size = 6;
-    if (s_fi_ok) {
-        int b = baseline_for(size);
-        const GCache *g = glyph_get(0x4E2D, size);   /* 中 */
-        if (g && g->bh > 1) {
-            int ink_mid = b + g->yoff + g->bh / 2;
-            return ink_mid - size * 3 / 40;
-        }
-        int asc = 0, desc = 0, gap = 0;
-        stbtt_GetFontVMetrics(&s_fi, &asc, &desc, &gap);
-        float sc = stbtt_ScaleForMappingEmToPixels(&s_fi, (float)size);
-        return b - (int)((float)(asc + desc) * sc * 0.5f + 0.5f);
+    if (!s_fi_ok) return size * 52 / 100;
+    int b = baseline_for(size);
+    int top = 1 << 20, bot = -(1 << 20);
+    const char *p = s;
+    while (*p) {
+        u32 cp = utf8_next(&p);
+        if (cp == '\r' || cp == ' ' || cp == '\n') continue;
+        const GCache *g = glyph_get(cp, size);
+        if (!g || g->bh <= 0) continue;
+        int y0 = b + g->yoff, y1 = y0 + g->bh;
+        if (y0 < top) top = y0;
+        if (y1 > bot) bot = y1;
     }
-    return size * 52 / 100;
+    if (top > bot) return b;
+    return (top + bot) / 2;
+}
+
+/* 整串文字的墨迹水平中心（相对 text() 的 x 偏移）——左右也按真实墨迹对齐 */
+int text_ink_cx(const char *s, int size)
+{
+    if (size < 6) size = 6;
+    if (!s_fi_ok) return text_w(s, size) / 2;
+    int pen = 0, left = 1 << 20, right = -(1 << 20);
+    const char *p = s;
+    while (*p) {
+        u32 cp = utf8_next(&p);
+        if (cp == '\r' || cp == '\n') continue;
+        const GCache *g = glyph_get(cp, size);
+        if (!g) { pen += (size / 2) * 64; continue; }
+        if (g->bw > 0) {
+            int gx = (pen >> 6) + g->xoff;
+            if (gx < left) left = gx;
+            if (gx + g->bw > right) right = gx + g->bw;
+        }
+        pen += g->adv;
+    }
+    if (left > right) return text_w(s, size) / 2;
+    return (left + right) / 2;
+}
+
+/* 兼容旧调用：按「中」字估 */
+int text_mid(int size)
+{
+    return text_ink_mid("\xE4\xB8\xAD", size);
 }

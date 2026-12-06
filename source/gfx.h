@@ -41,7 +41,9 @@ bool font_load(const char *atlas_path); /* 优先系统共享字体，其次该�
 const char *font_status(void);          /* sys0.. / file / atlas / none */
 bool font_try_file(const char *path);   /* 调试：指定 ttf 当字体（发布不用） */
 int  text_w(const char *s, int size);
-int  text_mid(int size);        /* 文字视觉中线相对 y 的偏移 */
+int  text_mid(int size);        /* 按「中」字估的中线（旧） */
+int  text_ink_mid(const char *s, int size);  /* 整串墨迹中线，精确 */
+int  text_ink_cx(const char *s, int size);   /* 整串墨迹水平中心 */
 int  text_h(int size);
 void text(int x, int y, int size, u32 color, const char *s);          /* utf8 */
 void text_center(int cx, int y, int size, u32 color, const char *s);

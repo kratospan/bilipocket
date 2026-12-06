@@ -17,16 +17,21 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+#include <sys/stat.h>
 
 #include "gfx.h"
 #include "player.h"
 #include "ui.h"
+#include "net.h"
+#include "bili.h"
 
 static Framebuffer g_fb;
 static PadState    g_pad;
 static UiState     st;
 static bool        g_romfs = false;
+static bool        g_net_ok = false;
 static u64         g_ctl_ms = 0;
+static u64         g_vol_ms = 0;   /* 音量滑条展开的计时，超时自动收起 */
 
 static u64 now_ms(void)
 {
@@ -82,17 +87,90 @@ static void layout_video(void)
         log_line("relayout fail %dx%d", dw, dh);
 }
 
-static bool try_open(const char *name, int dx, int dy, int dw, int dh)
+/* ---------------------------- 联网取流（后台线程） ---------------------------- */
+
+/* UI 在播放页读它显示当前进度，写在最前面免得各处 include */
+char g_load_msg[96] = "";
+
+#define LOAD_IDLE 0
+#define LOAD_RUN  1
+#define LOAD_OK   2
+#define LOAD_FAIL 3
+
+static Thread *s_th = NULL;
+static bool   s_th_live = false;
+static volatile int s_load_state = LOAD_IDLE;
+static char   s_dl_path[128] = "sdmc:/switch/bilipocket/v.mp4";
+static char   s_load_err[160] = "";
+static int    s_load_idx = -1;
+
+/* 期望的显示矩形（下载期间切换横竖屏也能记住） */
+static int s_box_x = 112, s_box_y = 112, s_box_w = L_VID_W, s_box_h = L_VID_H;
+
+static void box_for_mode(void)
 {
-    char p[192];
-    if (g_romfs) {
-        snprintf(p, sizeof(p), "romfs:/%s", name);
-        if (player_open(p, dx, dy, dw, dh)) return true;
+    if (st.mode == MODE_LAND) {
+        s_box_x = 112; s_box_y = 112; s_box_w = L_VID_W; s_box_h = L_VID_H;
+    } else {
+        s_box_x = 0; s_box_y = 0; s_box_w = PW; s_box_h = PW * 9 / 16;
     }
-    snprintf(p, sizeof(p), "sdmc:/switch/bilipocket/videos/%s", name);
-    if (player_open(p, dx, dy, dw, dh)) return true;
-    snprintf(p, sizeof(p), "sdmc:/switch/bilipocket/%s", name);
-    return player_open(p, dx, dy, dw, dh);
+}
+
+static void dl_progress(long long got, long long total)
+{
+    (void)total;   /* CDN 重定向后 Content-Length 会重算，百分比不可信，只报已下大小 */
+    snprintf(g_load_msg, sizeof(g_load_msg), "正在下载 %.1f MB",
+             (double)got / 1048576.0);
+}
+
+static void load_fail(const char *why)
+{
+    snprintf(s_load_err, sizeof(s_load_err), "%s", why);
+    snprintf(g_load_msg, sizeof(g_load_msg), "取流失败");
+    s_load_state = LOAD_FAIL;
+    log_line("load fail: %s", why);
+}
+
+/* 后台线程：解析 → 取流 → 下载。解码仍在主线程做，避免 FFmpeg 状态跨线程 */
+static void load_worker(void *arg)
+{
+    int idx = (int)(intptr_t)arg;
+    const char *bvid = V_BVID[idx];
+    if (!bvid || !bvid[0]) { load_fail("这条没有 BV 号"); return; }
+
+    snprintf(g_load_msg, sizeof(g_load_msg), "正在解析…");
+    log_line("load[%d] bvid=%s", idx, bvid);
+
+    BiliInfo bi;
+    if (!bili_resolve(bvid, &bi)) { load_fail(bili_error()); return; }
+    log_line("  cid=%ld dur=%d", bi.cid, bi.dur);
+
+    snprintf(g_load_msg, sizeof(g_load_msg), "正在取流…");
+    static char url[2048];
+    if (!bili_playurl(&bi, 32, url, sizeof(url))) {
+        if (!bili_playurl(&bi, 16, url, sizeof(url))) { load_fail(bili_error()); return; }
+    }
+    log_line("  url=%.80s", url);
+
+    remove(s_dl_path);
+    if (!net_download(url, "https://www.bilibili.com", s_dl_path, dl_progress)) {
+        load_fail(net_error());
+        return;
+    }
+    log_line("  downloaded ok -> %s", s_dl_path);
+    snprintf(g_load_msg, sizeof(g_load_msg), "正在解码…");
+    s_load_state = LOAD_OK;
+}
+
+static void load_stop(void)
+{
+    if (s_th_live && s_th) {
+        threadWaitForExit(s_th);
+        threadClose(s_th);
+        s_th = NULL;
+        s_th_live = false;
+    }
+    s_load_state = LOAD_IDLE;
 }
 
 static void open_video(int idx)
@@ -106,18 +184,64 @@ static void open_video(int idx)
     st.sy = 0;
     g_ctl_ms = now_ms();
 
-    /* 先用占位尺寸打开（此时还不知道片源分辨率），随后 layout_video 精确摆位 */
-    int dx = 112, dy = 112, dw = L_VID_W, dh = L_VID_H;
-    if (st.mode == MODE_PORT) { dx = 0; dy = 0; dw = PW; dh = PW * 9 / 16; }
-    const char *name = clip_for(idx);
-    bool ok = try_open(name, dx, dy, dw, dh);
-    if (ok) layout_video();
-    log_line("open %s -> %d  %dx%d  (%s)  err=%s", name, ok ? 1 : 0,
-             g_pl.vw, g_pl.vh, g_pl.path, g_pl_err);
+    player_close();
+    memset(g_pl_err, 0, 160);
+    s_load_err[0] = '\0';
+    box_for_mode();
+
+    if (!g_net_ok) {
+        log_line("net 未就绪，退回本地演示片");
+        /* 退回内置演示片，至少能验证解码与播放 */
+        const char *name = clip_for(idx);
+        char p[192];
+        if (g_romfs) {
+            snprintf(p, sizeof(p), "romfs:/%s", name);
+            if (player_open(p, s_box_x, s_box_y, s_box_w, s_box_h)) { layout_video(); return; }
+        }
+        snprintf(p, sizeof(p), "sdmc:/switch/bilipocket/videos/%s", name);
+        if (player_open(p, s_box_x, s_box_y, s_box_w, s_box_h)) { layout_video(); return; }
+        snprintf(p, sizeof(p), "sdmc:/switch/bilipocket/%s", name);
+        player_open(p, s_box_x, s_box_y, s_box_w, s_box_h);
+        layout_video();
+        return;
+    }
+
+    net_cancel();      /* 上一个还在下就先叫停 */
+    load_stop();
+    s_load_idx = idx;
+    snprintf(g_load_msg, sizeof(g_load_msg), "正在连接…");
+    s_load_state = LOAD_RUN;
+    s_th = threadCreate(load_worker, (void *)(intptr_t)idx, NULL, 0x100000, 0x2C, -2, false);
+    if (!s_th) {
+        load_fail("线程创建失败");
+        return;
+    }
+    s_th_live = true;
+    log_line("open net idx=%d bvid=%s", idx, V_BVID[idx] ? V_BVID[idx] : "-");
+}
+
+/* 主循环每帧调一次：下载完成后在这里开播放器（主线程） */
+static void load_poll(void)
+{
+    if (s_load_state == LOAD_OK) {
+        s_load_state = LOAD_IDLE;
+        load_stop();
+        if (player_open(s_dl_path, s_box_x, s_box_y, s_box_w, s_box_h)) {
+            layout_video();
+            log_line("play ok %dx%d  %s", g_pl.vw, g_pl.vh, s_dl_path);
+        } else {
+            snprintf(s_load_err, sizeof(s_load_err), "%s", g_pl_err);
+            log_line("player_open fail: %s", g_pl_err);
+        }
+    } else if (s_load_state == LOAD_FAIL) {
+        s_load_state = LOAD_IDLE;
+        load_stop();
+    }
 }
 
 static void close_video(void)
 {
+    if (s_load_state == LOAD_RUN) { net_cancel(); load_stop(); }
     player_close();
     st.page = (st.prev == PG_PLAY) ? PG_RECO : st.prev;
     st.sy = 0;
@@ -174,7 +298,9 @@ static void vol_to(int y)
     if (r > 1) r = 1;
     g_pl.volume = (float)r;
     st.show_ctl = true;
+    st.vol_show = 1;
     g_ctl_ms = now_ms();
+    g_vol_ms = now_ms();
 }
 
 static void act(UiHit h, int x, int y)
@@ -188,13 +314,13 @@ static void act(UiHit h, int x, int y)
         st.sy = 0;
         st.feed_dy = 0;
         st.nav_focus = false;
-        if (st.page == PG_PLAY) st.page = PG_RECO;
+        if (st.page == PG_PLAY) { st.page = PG_RECO; st.full = 0; }
         break;
     case HIT_ROTATE:
         toggle_mode();
         break;
     case HIT_LOGIN:
-        st.logged = true;
+        st.dlg = 1;
         break;
     case HIT_AVATAR:
         st.nav = 4;
@@ -216,6 +342,8 @@ static void act(UiHit h, int x, int y)
             g_ctl_ms = now_ms();
         } else if (st.page == PG_ME) {
             st.sel = h.idx;
+            if (h.idx == 3) { st.page = PG_SET; st.sel = 0; }
+            else if (h.idx == 4) { st.page = PG_ABOUT; st.sel = 0; }
         } else {
             open_video(h.idx);
         }
@@ -232,10 +360,21 @@ static void act(UiHit h, int x, int y)
         seek_to(x);
         break;
     case HIT_VOL:
+        st.vol_show = !st.vol_show;
+        st.show_ctl = true;
+        g_ctl_ms = now_ms();
+        g_vol_ms = now_ms();
+        break;
+    case HIT_VOLSLIDE:
         vol_to(y);
         break;
     case HIT_FULL:
-        toggle_mode();
+        if (st.mode == MODE_LAND && st.page == PG_PLAY) st.full = !st.full;
+        else toggle_mode();
+        st.show_ctl = true; g_ctl_ms = now_ms();
+        break;
+    case HIT_NONE:
+        if (st.page == PG_PLAY) { st.show_ctl = !st.show_ctl; g_ctl_ms = now_ms(); }
         break;
     default:
         break;
@@ -265,7 +404,7 @@ static void touch_step(void)
         if (st.page == PG_PLAY && st.show_ctl) {
             UiHit h = ui_hit(&st, cx, cy);
             if (h.kind == HIT_SEEK) { s_drag = DRAG_SEEK; seek_to(cx); }
-            else if (h.kind == HIT_VOL) { s_drag = DRAG_VOL; vol_to(cy); }
+            else if (h.kind == HIT_VOLSLIDE) { s_drag = DRAG_VOL; vol_to(cy); }
         } else if (portrait_feed()) {
             s_drag = DRAG_FEED;
         } else if (can_scroll()) {
@@ -393,6 +532,11 @@ static void step_keys(u64 k)
 {
     if (k & HidNpadButton_Y) { st.debug = !st.debug; return; }
 
+    if (st.dlg == 1) {                     /* 弹窗优先吃掉按键 */
+        if (k & (HidNpadButton_B | HidNpadButton_A | HidNpadButton_Plus)) st.dlg = 0;
+        return;
+    }
+
     if (st.page == PG_PLAY) {
         if (k & HidNpadButton_B) { close_video(); return; }
         if (k & HidNpadButton_X) { toggle_mode(); return; }
@@ -407,11 +551,11 @@ static void step_keys(u64 k)
         if (k & HidNpadButton_Right) player_seek_rel(10.0);
         if (k & HidNpadButton_Up) {
             g_pl.volume += 0.08f; if (g_pl.volume > 1.0f) g_pl.volume = 1.0f;
-            st.show_ctl = true; g_ctl_ms = now_ms();
+            st.show_ctl = true; st.vol_show = 1; g_ctl_ms = now_ms(); g_vol_ms = now_ms();
         }
         if (k & HidNpadButton_Down) {
             g_pl.volume -= 0.08f; if (g_pl.volume < 0.0f) g_pl.volume = 0.0f;
-            st.show_ctl = true; g_ctl_ms = now_ms();
+            st.show_ctl = true; st.vol_show = 1; g_ctl_ms = now_ms(); g_vol_ms = now_ms();
         }
         return;
     }
@@ -444,10 +588,15 @@ static void step_keys(u64 k)
     }
 
     if (k & HidNpadButton_A) {
-        if (st.page == PG_ME) return;
+        if (st.page == PG_ME) {
+            if (st.sel == 3) { st.page = PG_SET; st.sel = 0; }
+            else if (st.sel == 4) { st.page = PG_ABOUT; st.sel = 0; }
+            return;
+        }
         open_video(sel_video());
     }
     if (k & HidNpadButton_B) {
+        if (st.page == PG_SET || st.page == PG_ABOUT) { st.page = PG_ME; st.sel = 0; return; }
         if (st.page != PG_RECO) { st.nav = 0; st.page = PG_RECO; st.sel = 0; st.sy = 0; }
     }
 }
@@ -467,8 +616,14 @@ int main(int argc, char **argv)
         consoleExit(NULL);
         return 1;
     }
-    log_line("==== boot %s ====", "1.5.4");
+    /* 缓存目录：日志和下载的片源都放这里 */
+    mkdir("sdmc:/switch/bilipocket", 0777);
+
+    log_line("==== boot %s ====", "1.6.0");
     log_line("romfs %d  font %s", g_romfs ? 1 : 0, font_status());
+
+    g_net_ok = net_init();
+    log_line("net %s %s", g_net_ok ? "ok" : "fail", g_net_ok ? "" : net_error());
 
     if (R_FAILED(framebufferCreate(&g_fb, nwindowGetDefault(), SCR_W, SCR_H,
                                    PIXEL_FORMAT_RGBA_8888, 2)))
@@ -497,9 +652,11 @@ int main(int argc, char **argv)
         touch_step();
         feed_settle();
 
+        load_poll();
         if (st.page == PG_PLAY) {
             player_step();
-            if (st.show_ctl && now_ms() - g_ctl_ms > 5000) st.show_ctl = false;
+            if (st.show_ctl && now_ms() - g_ctl_ms > 5000) { st.show_ctl = false; st.vol_show = 0; }
+            if (st.vol_show && now_ms() - g_vol_ms > 2000) st.vol_show = 0;
         }
 
         ui_draw(&st);
@@ -507,7 +664,9 @@ int main(int argc, char **argv)
         svcSleepThread(16000000ULL);
     }
 
+    if (s_load_state == LOAD_RUN) { net_cancel(); load_stop(); }
     player_close();
+    net_exit();
     framebufferClose(&g_fb);
     if (g_romfs) romfsExit();
     return 0;
