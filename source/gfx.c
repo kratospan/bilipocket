@@ -865,3 +865,25 @@ void path_stroke(int ox, int oy, float sc, float sw, u32 c, const float *p, int 
         }
     }
 }
+
+/* 文字视觉竖直中线：给定 cy，text() 要传的 y = cy - text_mid(size)。
+   用「中」字的实际墨迹 bbox 求中线（换字体也准，不靠 em 比例猜），
+   再让墨迹中心落在 cy 偏下 0.075em —— 这是浏览器把行盒居中的实际观感，
+   拿 demo 截图逐像素量出来的（22px 时字心比胶囊中心低 2px）。 */
+int text_mid(int size)
+{
+    if (size < 6) size = 6;
+    if (s_fi_ok) {
+        int b = baseline_for(size);
+        const GCache *g = glyph_get(0x4E2D, size);   /* 中 */
+        if (g && g->bh > 1) {
+            int ink_mid = b + g->yoff + g->bh / 2;
+            return ink_mid - size * 3 / 40;
+        }
+        int asc = 0, desc = 0, gap = 0;
+        stbtt_GetFontVMetrics(&s_fi, &asc, &desc, &gap);
+        float sc = stbtt_ScaleForMappingEmToPixels(&s_fi, (float)size);
+        return b - (int)((float)(asc + desc) * sc * 0.5f + 0.5f);
+    }
+    return size * 52 / 100;
+}

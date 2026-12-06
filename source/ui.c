@@ -92,7 +92,7 @@ static const char *CMTS[5] = {
 static void txt(int x, int y, int s, u32 c, const char *t) { text(x, y, s, c, t); }
 
 /* 竖直居中：s 为字号，cy 为文字视觉中心 */
-static int vy(int cy, int s) { return cy - s * 36 / 100; }
+static int vy(int cy, int s) { return cy - text_mid(s); }
 
 static void tv(int x, int cy, int s, u32 c, const char *t) { text(x, vy(cy, s), s, c, t); }
 static void tvc(int cx, int cy, int s, u32 c, const char *t) { text_center(cx, vy(cy, s), s, c, t); }
@@ -249,12 +249,16 @@ static void icon_rotate(int cx, int cy, int s, u32 c)
 
 static void icon_play(int cx, int cy, int s, u32 c)
 {
-    int h = s, w = s * 78 / 100;
+    /* demo PLAY_SVG: M9 6.3v11.4l9.4-5.7L9 6.3z（24 单位）
+       w/h=9.4/11.4，墨迹中心 x=13.7（相对盒心 12 右偏 1.7 = 0.181w），这就是视觉居中 */
+    int h = s, w = (s * 825 + 500) / 1000;
+    cx += (int)((float)w * 0.181f + 0.5f);
+    int base = cx - w / 2;
     for (int i = 0; i < w; i++) {
         int t = w - 1 - i;
         int hh = h * t / (w > 1 ? w - 1 : 1);
         if (hh <= 0) continue;
-        fill_rect(cx - w / 2 + i, cy - hh / 2, 1, hh, c);
+        fill_rect(base + i, cy - hh / 2, 1, hh, c);
     }
 }
 
@@ -293,14 +297,25 @@ static void icon_full(int cx, int cy, int s, u32 c)
     fill_rect(cx + r - 2, cy + r - l, 2, l, c);
 }
 
+/* demo 的 HEART_SVG / CMT_SVG 原样展平成折线（24 单位坐标） */
+static const float HEART_PTS[] = { 12.00f,20.40f,11.84f,20.30f,11.39f,20.00f,10.72f,19.53f,9.87f,18.89f,8.92f,18.10f,7.90f,17.18f,6.88f,16.13f,5.93f,14.98f,5.08f,13.73f,4.41f,12.41f,3.96f,11.03f,3.80f,9.60f,3.93f,8.68f,4.24f,7.80f,4.72f,7.00f,5.35f,6.31f,6.11f,5.77f,6.96f,5.39f,7.87f,5.19f,8.80f,5.18f,9.72f,5.35f,10.58f,5.71f,11.35f,6.23f,12.00f,6.90f,12.65f,6.23f,13.42f,5.71f,14.28f,5.35f,15.20f,5.18f,16.13f,5.19f,17.04f,5.39f,17.89f,5.77f,18.65f,6.31f,19.28f,7.00f,19.76f,7.80f,20.07f,8.68f,20.20f,9.60f,20.04f,11.03f,19.59f,12.41f,18.92f,13.73f,18.07f,14.98f,17.12f,16.13f,16.10f,17.18f,15.08f,18.10f,14.13f,18.89f,13.28f,19.53f,12.61f,20.00f,12.16f,20.30f,12.00f,20.40f };
+#define HEART_N 49
+
+static const float CMT_PTS[] = { 20.40f,12.20f,20.32f,13.18f,20.10f,14.12f,19.73f,15.01f,19.24f,15.84f,18.64f,16.61f,17.92f,17.30f,17.12f,17.91f,16.22f,18.42f,15.25f,18.84f,14.22f,19.14f,13.13f,19.33f,12.00f,19.40f,11.75f,19.40f,11.50f,19.39f,11.25f,19.37f,11.00f,19.35f,10.76f,19.32f,10.51f,19.29f,10.27f,19.25f,10.03f,19.21f,9.79f,19.16f,9.56f,19.10f,9.33f,19.04f,9.10f,18.98f,4.60f,20.20f,5.90f,16.80f,5.58f,16.50f,5.28f,16.18f,5.00f,15.84f,4.74f,15.48f,4.51f,15.11f,4.30f,14.73f,4.11f,14.33f,3.96f,13.92f,3.83f,13.50f,3.72f,13.07f,3.65f,12.64f,3.60f,12.20f,3.68f,11.22f,3.90f,10.28f,4.27f,9.39f,4.76f,8.56f,5.36f,7.79f,6.08f,7.10f,6.88f,6.49f,7.78f,5.98f,8.75f,5.56f,9.78f,5.26f,10.87f,5.07f,12.00f,5.00f,13.72f,6.12f,15.19f,6.99f,16.43f,7.67f,17.47f,8.20f,18.31f,8.62f,18.97f,8.97f,19.49f,9.31f,19.87f,9.67f,20.13f,10.09f,20.29f,10.62f,20.38f,11.31f,20.40f,12.20f };
+#define CMT_N 63
+
+static void glyph_stroke(int cx, int cy, int s, float sw24,
+                         float ink_cx, float ink_cy, u32 c, const float *p, int n)
+{
+    float sc = (float)s / 24.0f;
+    int ox = (int)((float)cx - ink_cx * sc + 0.5f);
+    int oy = (int)((float)cy - ink_cy * sc + 0.5f);
+    path_stroke(ox, oy, sc, sw24 * sc, c, p, n, 1);
+}
+
 static void icon_heart(int cx, int cy, int s, u32 c)
 {
-    int r = s * 23 / 100;
-    fill_circle(cx - s * 19 / 100, cy - s * 11 / 100, r, c);
-    fill_circle(cx + s * 19 / 100, cy - s * 11 / 100, r, c);
-    fill_tri(cx - s * 41 / 100, cy - s * 3 / 100,
-             cx + s * 41 / 100, cy - s * 3 / 100,
-             cx, cy + s * 43 / 100, c);
+    glyph_stroke(cx, cy, s, 2.0f, 12.0f, 12.789f, c, HEART_PTS, HEART_N);
 }
 
 static void icon_coin(int cx, int cy, int s, u32 c)
@@ -311,12 +326,7 @@ static void icon_coin(int cx, int cy, int s, u32 c)
 
 static void icon_comment(int cx, int cy, int s, u32 c)
 {
-    fill_round(cx - s / 2, cy - s / 2, s, s * 72 / 100, 6, c);
-    fill_tri(cx - s * 22 / 100, cy + s * 10 / 100,
-             cx + s * 2 / 100, cy + s * 10 / 100,
-             cx - s * 18 / 100, cy + s * 40 / 100, c);
-    for (int i = 0; i < 3; i++)
-        fill_circle(cx - s * 22 / 100 + i * s * 22 / 100, cy - s * 14 / 100, 2, RGBA(0x11, 0x11, 0x18, 0xFF));
+    glyph_stroke(cx, cy, s, 1.9f, 12.0f, 12.6f, c, CMT_PTS, CMT_N);
 }
 
 static void icon_share(int cx, int cy, int s, u32 c)
@@ -891,9 +901,8 @@ static void feed_item(int i, int y0, const UiState *st)
     shade(0, y0, PW, PH, 0x4C, 0xC8);
 
     /* 封面中央的播放标记 */
-    fill_circle(PW / 2, y0 + PH / 2 - 60, 54, RGBA(0, 0, 0, 0x3A));
-    stroke_circle(PW / 2, y0 + PH / 2 - 60, 54, 2, RGBA(0xFF, 0xFF, 0xFF, 0x55));
-    icon_play(PW / 2 + 2, y0 + PH / 2 - 60, 42, RGBA(0xFF, 0xFF, 0xFF, 0xB4));
+    fill_circle(PW / 2, y0 + PH / 2, 56, RGBA(0, 0, 0, 0x44));
+    icon_play(PW / 2, y0 + PH / 2, 42, RGBA(0xFF, 0xFF, 0xFF, 0xE6));
 
     {
         const char *tag = "片源演示";
@@ -910,8 +919,9 @@ static void feed_item(int i, int y0, const UiState *st)
         snprintf(cm, sizeof(cm), "%s", i == 0 ? "评论区 1.2 万" : "评论区 862");
         icon_heart(32, bot, 36, RGBA(0xFF, 0xFF, 0xFF, 0xEE));
         tv(60, bot, 23, RGBA(0xFF, 0xFF, 0xFF, 0xEE), like);
-        icon_comment(220, bot, 30, RGBA(0xFF, 0xFF, 0xFF, 0xEE));
-        tv(244, bot, 23, RGBA(0xFF, 0xFF, 0xFF, 0xEE), cm);
+        int cx2 = 60 + text_w(like, 23) + 46;
+        icon_comment(cx2, bot, 30, RGBA(0xFF, 0xFF, 0xFF, 0xEE));
+        tv(cx2 + 24, bot, 23, RGBA(0xFF, 0xFF, 0xFF, 0xEE), cm);
     }
 
     text_clip(26, bot - 62, 31, RGBA(0xFF, 0xFF, 0xFF, 0xFF), V[i].t, PW - 52);
@@ -920,9 +930,9 @@ static void feed_item(int i, int y0, const UiState *st)
         int ay = bot - 118;
         tbv(26, ay, 31, RGBA(0xFF, 0xFF, 0xFF, 0xFF), V[i].up);
         int nw = text_w(V[i].up, 31);
-        fill_round(26 + nw + 14, ay + 2, 96, 40, 20, RGBA(0, 0, 0, 0x4A));
-        stroke_round(26 + nw + 14, ay + 2, 96, 40, 20, 2, PINK);
-        tvc(26 + nw + 14 + 48, ay + 22, 21, PINK, "+ 关注");
+        fill_round(26 + nw + 14, ay - 20, 96, 40, 20, RGBA(0, 0, 0, 0x4A));
+        stroke_round(26 + nw + 14, ay - 20, 96, 40, 20, 2, PINK);
+        tvc(26 + nw + 14 + 48, ay, 21, PINK, "+ 关注");
     }
     (void)st;
 }
@@ -1061,7 +1071,7 @@ static void port_me(const UiState *st)
 
     int ly = y + 320;
     const char *mn[5] = { "历史记录", "稍后再看", "我的投稿", "设置", "关于本机" };
-    const char *ms[5] = { "今天看过 12 条", "37 个视频", "6 个视频", "外观 · 播放 · 系统", "BiliPocket 1.5.3" };
+    const char *ms[5] = { "今天看过 12 条", "37 个视频", "6 个视频", "外观 · 播放 · 系统", "BiliPocket 1.5.4" };
     fill_round(x, ly, w, 5 * 132, 36, C_CARD);
     stroke_round(x, ly, w, 5 * 132, 36, 1, RGBA(0xFF, 0xFF, 0xFF, 0x12));
     for (int i = 0; i < 5; i++) {

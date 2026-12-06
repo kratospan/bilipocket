@@ -19,7 +19,7 @@ ROMFS       :=  romfs
 
 APP_TITLE   :=  BiliPocket
 APP_AUTHOR  :=  Kratospan
-APP_VERSION := 1.5.3
+APP_VERSION := 1.5.4
 
 # 菜单图标：仓库根目录的 icon.jpg（nacptool 的 --icon 必须排在 outfile 之后）
 APP_ICON    :=  $(TOPDIR)/icon.jpg
