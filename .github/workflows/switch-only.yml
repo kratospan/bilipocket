@@ -1,0 +1,40 @@
+name: Build wiliwili Switch
+
+on:
+  push:
+    branches: [ wiliwili ]
+  workflow_dispatch:
+
+jobs:
+  build-switch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Build Nro (deko3d)
+        run: |
+          docker run --rm -v "$(pwd)":/data devkitpro/devkita64:20251117 \
+            bash -c "cd /data && bash scripts/build_switch_deko3d.sh" 2>&1 | tee ciout.log
+          echo "=== exit ${PIPESTATUS[0]} ===" >> ciout.log
+
+      - name: Collect
+        if: always()
+        run: |
+          find . -name "wiliwili.nro" -ls || true
+          NRO=$(find . -name "wiliwili.nro" | head -1)
+          if [ -n "$NRO" ]; then cp "$NRO" ./wiliwili.nro; ls -l wiliwili.nro; fi
+
+      - name: Publish to ci-log
+        if: always()
+        run: |
+          git config user.name  "ci"
+          git config user.email "ci@local"
+          git checkout -B ciout
+          git add -f ciout.log || true
+          if [ -f wiliwili.nro ]; then git add -f wiliwili.nro; fi
+          git commit -m "ci build ${GITHUB_SHA::7}" || true
+          git push -f origin ciout:ci-log
