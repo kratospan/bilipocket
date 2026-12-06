@@ -151,7 +151,18 @@ void v_gradient(int x, int y, int w, int h, u32 top, u32 bottom)
     }
 }
 
-/* ---------- 字体 ---------- */
+/* ---------- 字体 ----------
+ * 主路径：系统共享字体（plGetSharedFontByType）+ stb_truetype 运行时栅格化，
+ *         任意字号都按目标像素尺寸渲一次，灰阶抗锯齿，不是放大的点阵。
+ * 兜底路径：romfs:/font.bin（旧的预烘点阵图集），系统字体拿不到时仍然能出字。
+ */
+
+#define STBTT_STATIC
+#define STB_TRUETYPE_IMPLEMENTATION
+#include "../third_party/stb_truetype.h"
+#include <switch/services/pl.h>
+
+/* ===== A. 预烘点阵（兜底） ===== */
 
 #define GW 48
 #define GH 52
@@ -167,8 +178,9 @@ static u8 *g_bmp = NULL;
 static u32 g_count = 0;
 static int g_cw = GW, g_ch = GH;
 
-bool font_load(const char *path)
+static bool atlas_load(const char *path)
 {
+    if (!path) return false;
     FILE *f = fopen(path, "rb");
     if (!f) return false;
     char magic[4];
@@ -194,7 +206,7 @@ bool font_load(const char *path)
     return true;
 }
 
-static const GlyphRec *find_glyph(u32 cp)
+static const GlyphRec *atlas_find(u32 cp)
 {
     int lo = 0, hi = (int)g_count - 1;
     while (lo <= hi) {
@@ -217,24 +229,7 @@ static u32 utf8_next(const char **sp)
     return cp;
 }
 
-int text_h(int size)
-{
-    return size;
-}
-
-int text_w(const char *s, int size)
-{
-    int w = 0;
-    while (*s) {
-        u32 cp = utf8_next(&s);
-        const GlyphRec *g = find_glyph(cp);
-        if (!g) { w += size / 2; continue; }
-        w += (int)((long)g->adv * size / GW);
-    }
-    return w;
-}
-
-static void draw_glyph(const GlyphRec *g, int idx, int x, int y, int size, u32 color)
+static void atlas_glyph(const GlyphRec *g, int idx, int x, int y, int size, u32 color)
 {
     const u8 *src = g_bmp + (size_t)idx * g_cw * g_ch;
     int aw = g->adv > 0 ? (int)g->adv : g_cw;
@@ -246,7 +241,6 @@ static void draw_glyph(const GlyphRec *g, int idx, int x, int y, int size, u32 c
     int a0 = (color >> 24) & 0xFF;
 
     if (tw >= aw && th >= g_ch) {
-        /* 放大：最近邻，保持边缘锐利 */
         for (int dy = 0; dy < th; dy++) {
             int sy = dy * g_ch / th;
             if (sy >= g_ch) sy = g_ch - 1;
@@ -260,7 +254,6 @@ static void draw_glyph(const GlyphRec *g, int idx, int x, int y, int size, u32 c
         return;
     }
 
-    /* 缩小：源像素按面积取平均，抗锯齿 */
     for (int dy = 0; dy < th; dy++) {
         int sy0 = dy * g_ch / th;
         int sy1 = (dy + 1) * g_ch / th;
@@ -284,15 +277,289 @@ static void draw_glyph(const GlyphRec *g, int idx, int x, int y, int size, u32 c
     }
 }
 
+/* ===== B. 系统字体 + stb_truetype ===== */
+
+typedef struct {
+    u32 cp;
+    int size;
+    int adv;                    /* 26.6 定点，单位 1/64 像素 */
+    short bw, bh, xoff, yoff;
+    unsigned char *bmp;
+    u8 used;
+} GCache;
+
+#define GC_N          1024
+#define GC_BYTES_MAX  (6u * 1024u * 1024u)
+
+static GCache s_gc[GC_N];
+static u32 s_gc_used = 0;
+static stbtt_fontinfo s_fi;
+static bool s_fi_ok = false;
+static int s_size_cur = 0;
+static float s_scale = 1.0f;
+
+static const unsigned char *s_face_data = NULL;
+static int s_face_len = 0;
+static PlFontData s_pl_font;
+static bool s_pl_ok = false;
+static char s_font_msg[48] = "none";
+static bool s_ttf_ok = false;
+
+static void gc_wipe(void)
+{
+    for (int i = 0; i < GC_N; i++) {
+        if (s_gc[i].bmp) { free(s_gc[i].bmp); s_gc[i].bmp = NULL; }
+        s_gc[i].used = 0;
+        s_gc[i].cp = 0;
+        s_gc[i].size = 0;
+    }
+    s_gc_used = 0;
+}
+
+/* 在字体集合（TTC/OTF）里挑一个真的含中文音形的字面 */
+static int face_pick(const unsigned char *data)
+{
+    int n = stbtt_GetNumberOfFonts(data);
+    if (n <= 0) n = 1;
+    for (int pass = 0; pass < 2; pass++) {
+        for (int i = 0; i < n; i++) {
+            int off = stbtt_GetFontOffsetForIndex(data, i);
+            if (off < 0) continue;
+            stbtt_fontinfo fi;
+            if (!stbtt_InitFont(&fi, data, off)) continue;
+            if (pass == 0) {
+                if (stbtt_FindGlyphIndex(&fi, 0x4E2D)) { s_fi = fi; return i; }   /* 中 */
+            } else {
+                if (stbtt_FindGlyphIndex(&fi, 'A')) { s_fi = fi; return i; }
+            }
+        }
+    }
+    return -1;
+}
+
+/* size 就是“字身大小”：1em = size 像素，跟预烘点阵时代的字面观感一致 */
+static void scale_for(int size)
+{
+    if (size == s_size_cur && s_size_cur != 0) return;
+    s_size_cur = size;
+    s_scale = stbtt_ScaleForMappingEmToPixels(&s_fi, (float)size);
+}
+
+/* 基线位置：让汉字字身（约 0.88em）落在 [y, y+size] 里，拉丁字母略微居中偏下 */
+static int baseline_for(int size)
+{
+    int asc = 0, desc = 0, gap = 0;
+    stbtt_GetFontVMetrics(&s_fi, &asc, &desc, &gap);
+    float off = 0.88f;
+    if (asc > 0 && desc < 0) {
+        float em = (float)(asc - desc);
+        float fa = (float)asc / em;            /* 常用字体约 0.75 ~ 0.80 */
+        off = fa * 1.14f;                       /* 抬到 0.86 ~ 0.92，兼顾汉字与拉丁 */
+        if (off < 0.80f) off = 0.80f;
+        if (off > 0.94f) off = 0.94f;
+    }
+    int b = (int)((float)size * off + 0.5f);
+    if (b < 1) b = size;
+    return b;
+}
+
+static const GCache *glyph_get(u32 cp, int size)
+{
+    if (!s_fi_ok) return NULL;
+    u32 h = cp * 2654435761u ^ (u32)size * 2246822519u;
+    GCache *e = &s_gc[h % GC_N];
+    if (e->used && e->cp == cp && e->size == size) return e;
+    if (e->bmp) { s_gc_used -= (u32)(e->bw * e->bh); free(e->bmp); e->bmp = NULL; }
+
+    /* 小字号按 2 倍超采样再降采样，避免细笔画发虚 */
+    int ss = (size <= 20) ? 2 : 1;
+    scale_for(size * ss);
+    int adv = size / 2, lsb = 0;
+    stbtt_GetCodepointHMetrics(&s_fi, cp, &adv, &lsb);
+    int bw = 0, bh = 0, xo = 0, yo = 0;
+    unsigned char *bmp = stbtt_GetCodepointBitmap(&s_fi, 0, s_scale, (int)cp, &bw, &bh, &xo, &yo);
+
+    if (bmp && ss > 1 && bw > 0 && bh > 0) {
+        int w2 = bw / ss, h2 = bh / ss;
+        unsigned char *small = (unsigned char *)malloc((size_t)(w2 * h2 > 0 ? w2 * h2 : 1));
+        if (small) {
+            for (int y2 = 0; y2 < h2; y2++) {
+                for (int x2 = 0; x2 < w2; x2++) {
+                    int sum = 0, n = 0;
+                    for (int dy2 = 0; dy2 < ss; dy2++) {
+                        const unsigned char *row = bmp + (size_t)(y2 * ss + dy2) * bw;
+                        for (int dx2 = 0; dx2 < ss; dx2++) { sum += row[x2 * ss + dx2]; n++; }
+                    }
+                    small[y2 * w2 + x2] = (unsigned char)(n ? sum / n : 0);
+                }
+            }
+            stbtt_FreeBitmap(bmp, NULL);
+            bmp = small;
+            bw = w2;
+            bh = h2;
+            xo = xo / ss;
+            yo = yo / ss;
+        } else {
+            ss = 1;
+        }
+    }
+
+    if ((u32)(bw * bh) > GC_BYTES_MAX) { if (bmp) free(bmp); return NULL; }
+    if (s_gc_used + (u32)(bw * bh) > GC_BYTES_MAX) gc_wipe();
+
+    e->cp = cp;
+    e->size = size;
+    e->adv = (int)((float)adv * s_scale * 64.0f / (float)ss + 0.5f);
+    e->bw = (short)bw;
+    e->bh = (short)bh;
+    e->xoff = (short)xo;
+    e->yoff = (short)yo;
+    e->bmp = bmp;
+    e->used = 1;
+    s_gc_used += (u32)(bw * bh);
+    return e;
+}
+
+static void ttf_glyph(int x, int y, const GCache *g, u32 color, int a0)
+{
+    if (!g->bmp || g->bw <= 0 || g->bh <= 0) return;
+    if (x + g->bw <= 0 || x >= g_cv.w || y + g->bh <= 0 || y >= g_cv.h) return;
+    for (int row = 0; row < g->bh; row++) {
+        int dy = y + row;
+        if (dy < 0 || dy >= g_cv.h) continue;
+        const unsigned char *src = g->bmp + (size_t)row * g->bw;
+        for (int col = 0; col < g->bw; col++) {
+            int dx = x + col;
+            if (dx < 0 || dx >= g_cv.w) continue;
+            int a = src[col] * a0 / 255;
+            if (a > 2) blend(dx, dy, color | 0xFF000000, a);
+        }
+    }
+}
+
+bool font_load(const char *atlas_path)
+{
+    gc_wipe();
+    s_fi_ok = false;
+    s_ttf_ok = false;
+    memset(&s_fi, 0, sizeof(s_fi));
+    snprintf(s_font_msg, sizeof(s_font_msg), "none");
+
+    /* 1) 系统共享字体 */
+    if (!s_pl_ok) s_pl_ok = R_SUCCEEDED(plInitialize(PlServiceType_User));
+    if (s_pl_ok) {
+        static const PlSharedFontType order[] = {
+            PlSharedFontType_ChineseSimplified,
+            PlSharedFontType_ExtChineseSimplified,
+            PlSharedFontType_ChineseTraditional,
+            PlSharedFontType_Standard,
+        };
+        for (unsigned i = 0; i < sizeof(order) / sizeof(order[0]); i++) {
+            if (R_FAILED(plGetSharedFontByType(&s_pl_font, order[i]))) continue;
+            const unsigned char *d = (const unsigned char *)s_pl_font.address;
+            int idx = face_pick(d);
+            if (idx < 0) continue;
+            s_face_data = d;
+            s_face_len = (int)s_pl_font.size;
+            s_fi_ok = true;
+            s_ttf_ok = true;
+            snprintf(s_font_msg, sizeof(s_font_msg), "sys%d", (int)order[i]);
+            break;
+        }
+    }
+
+    /* 2) 内存卡兜底 ttf */
+    if (!s_ttf_ok) {
+        static const char *paths[] = { "sdmc:/switch/bilipocket/font.ttf", "romfs:/font.ttf" };
+        for (int p = 0; p < 2 && !s_ttf_ok; p++) {
+            FILE *f = fopen(paths[p], "rb");
+            if (!f) continue;
+            fseek(f, 0, SEEK_END);
+            long n = ftell(f);
+            fseek(f, 0, SEEK_SET);
+            unsigned char *buf = (n > 0) ? (unsigned char *)malloc((size_t)n) : NULL;
+            if (buf && fread(buf, 1, (size_t)n, f) != (size_t)n) { free(buf); buf = NULL; }
+            fclose(f);
+            if (!buf) continue;
+            int idx = face_pick(buf);
+            if (idx < 0) { free(buf); continue; }
+            s_face_data = buf;
+            s_face_len = (int)n;
+            s_fi_ok = true;
+            s_ttf_ok = true;
+            snprintf(s_font_msg, sizeof(s_font_msg), "file");
+        }
+    }
+    (void)s_face_data;
+    (void)s_face_len;
+
+    /* 3) 预烘点阵兜底 */
+    bool atlas_ok = atlas_load(atlas_path);
+    if (s_ttf_ok) return true;
+    if (atlas_ok) { snprintf(s_font_msg, sizeof(s_font_msg), "atlas"); return true; }
+    return false;
+}
+
+const char *font_status(void)
+{
+    return s_font_msg;
+}
+
+int text_h(int size)
+{
+    return size;
+}
+
+int text_w(const char *s, int size)
+{
+    if (!s) return 0;
+    if (size < 6) size = 6;
+    if (s_fi_ok) {
+        int pen = 0;
+        while (*s) {
+            u32 cp = utf8_next(&s);
+            const GCache *g = glyph_get(cp, size);
+            if (g) pen += g->adv;
+            else pen += size / 2 * 64;
+        }
+        return (pen + 32) >> 6;
+    }
+    int w = 0;
+    while (*s) {
+        u32 cp = utf8_next(&s);
+        const GlyphRec *g = atlas_find(cp);
+        if (!g) { w += size / 2; continue; }
+        w += (int)((long)g->adv * size / GW);
+    }
+    return w;
+}
+
 void text(int x, int y, int size, u32 color, const char *s)
 {
+    if (!s) return;
+    if (size < 6) size = 6;
+    int a0 = (color >> 24) & 0xFF;
+
+    if (s_fi_ok) {
+        int base = y + baseline_for(size);
+        int pen = 0;
+        while (*s) {
+            u32 cp = utf8_next(&s);
+            if (cp == '\r') continue;
+            const GCache *g = glyph_get(cp, size);
+            if (!g) { pen += (size / 2) * 64; continue; }
+            ttf_glyph(x + (pen >> 6) + g->xoff, base + g->yoff, g, color, a0);
+            pen += g->adv;
+        }
+        return;
+    }
+
     int cx = x;
     while (*s) {
         u32 cp = utf8_next(&s);
-        const GlyphRec *g = find_glyph(cp);
+        const GlyphRec *g = atlas_find(cp);
         if (!g) { cx += size / 2; continue; }
-        int idx = (int)(g - g_rec);
-        draw_glyph(g, idx, cx, y, size, color);
+        atlas_glyph(g, (int)(g - g_rec), cx, y, size, color);
         cx += (int)((long)g->adv * size / GW);
     }
 }
@@ -309,16 +576,29 @@ void text_right(int rx, int y, int size, u32 color, const char *s)
 
 void text_clip(int x, int y, int size, u32 color, const char *s, int max_w)
 {
+    if (size < 6) size = 6;
     int cx = x;
     while (*s) {
         const char *save = s;
         u32 cp = utf8_next(&s);
-        const GlyphRec *g = find_glyph(cp);
-        int adv = g ? (int)((long)g->adv * size / GW) : size / 2;
-        if (cx + adv > x + max_w) break;
-        if (g) draw_glyph(g, (int)(g - g_rec), cx, y, size, color);
+        int adv;
+        const GlyphRec *ag = NULL;
+        const GCache *tg = NULL;
+        if (s_fi_ok) {
+            tg = glyph_get(cp, size);
+            adv = tg ? (tg->adv >> 6) : size / 2;
+        } else {
+            ag = atlas_find(cp);
+            adv = ag ? (int)((long)ag->adv * size / GW) : size / 2;
+        }
+        if (cx + adv > x + max_w) { s = save; break; }
+        if (tg) {
+            int base = y + baseline_for(size);
+            ttf_glyph(cx + tg->xoff, base + tg->yoff, tg, color, (color >> 24) & 0xFF);
+        } else if (ag) {
+            atlas_glyph(ag, (int)(ag - g_rec), cx, y, size, color);
+        }
         cx += adv;
-        (void)save;
     }
 }
 

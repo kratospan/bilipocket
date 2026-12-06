@@ -90,6 +90,88 @@ static void audio_play(uint8_t *pcm, int bytes, float vol)
 
 /* ---------------- 打开 / 关闭 ---------------- */
 
+/* ---------------- 内存 AVIO：不依赖任何协议实现 ---------------- */
+
+static uint8_t *s_mem = NULL;            /* 整个媒体文件 */
+static size_t   s_memlen = 0;
+static size_t   s_mempos = 0;
+static AVIOContext *s_avio = NULL;       /* 全生命周期复用，避免反复分配 */
+
+static int mem_read(void *opaque, uint8_t *buf, int size)
+{
+    (void)opaque;
+    if (size <= 0) return 0;
+    size_t left = s_memlen > s_mempos ? s_memlen - s_mempos : 0;
+    if (left == 0) return AVERROR_EOF;
+    if ((size_t)size > left) size = (int)left;
+    memcpy(buf, s_mem + s_mempos, (size_t)size);
+    s_mempos += (size_t)size;
+    return size;
+}
+
+static int64_t mem_seek(void *opaque, int64_t off, int whence)
+{
+    (void)opaque;
+    int64_t base;
+    whence &= ~AVSEEK_FORCE;
+    if (whence == AVSEEK_SIZE) return (int64_t)s_memlen;
+    if (whence == SEEK_SET) base = 0;
+    else if (whence == SEEK_CUR) base = (int64_t)s_mempos;
+    else if (whence == SEEK_END) base = (int64_t)s_memlen;
+    else return -1;
+    int64_t pos = base + off;
+    if (pos < 0) pos = 0;
+    if (pos > (int64_t)s_memlen) pos = (int64_t)s_memlen;
+    s_mempos = (size_t)pos;
+    return pos;
+}
+
+static bool mem_load(const char *path, char *why, size_t whysz)
+{
+    FILE *f = fopen(path, "rb");
+    if (!f) {
+        snprintf(why, whysz, "fopen 失败 %s", path ? path : "(null)");
+        return false;
+    }
+    fseek(f, 0, SEEK_END);
+    long n = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    if (n <= 0) {
+        fclose(f);
+        snprintf(why, whysz, "文件为空");
+        return false;
+    }
+    size_t cap = ((size_t)n + 0xFFFu) & ~(size_t)0xFFFu;
+    uint8_t *buf = (uint8_t *)memalign(0x1000, cap);
+    if (!buf) {
+        fclose(f);
+        snprintf(why, whysz, "内存不足 %ld 字节", n);
+        return false;
+    }
+    size_t got = fread(buf, 1, (size_t)n, f);
+    fclose(f);
+    if (got != (size_t)n) {
+        free(buf);
+        snprintf(why, whysz, "读取不完整 %zu/%ld", got, n);
+        return false;
+    }
+    armDCacheFlush(buf, cap);
+    s_mem = buf;
+    s_memlen = got;
+    s_mempos = 0;
+    return true;
+}
+
+static bool avio_ensure(void)
+{
+    if (s_avio) return true;
+    uint8_t *buf = (uint8_t *)av_malloc(65536);
+    if (!buf) return false;
+    s_avio = avio_alloc_context(buf, 65536, 0, NULL, mem_read, NULL, mem_seek);
+    if (!s_avio) { av_free(buf); return false; }
+    return true;
+}
+
 static void release_all(void)
 {
     if (s_pkt) av_packet_free(&s_pkt);
@@ -104,6 +186,8 @@ static void release_all(void)
     s_sws = NULL; s_swr = NULL; s_rgba = NULL;
     s_vctx = NULL; s_actx = NULL; s_fmt = NULL;
     s_vi = s_ai = -1;
+    if (s_mem) { free(s_mem); s_mem = NULL; }
+    s_memlen = s_mempos = 0;
     audio_exit();
 }
 
@@ -126,7 +210,38 @@ bool player_open(const char *path, int dx, int dy, int dw, int dh)
 
     avformat_network_init();
 
-    int ret = avformat_open_input(&s_fmt, path, NULL, NULL);
+    /* 1) 整块读进内存。romfs 与 sdmc 一视同仁，不依赖 FFmpeg 的文件协议是否被裁掉 */
+    char why[96] = "";
+    if (!mem_load(path, why, sizeof(why))) {
+        snprintf(g_pl_err, sizeof(g_pl_err), "读文件失败: %s", why);
+        release_all();
+        g_pl.open = false;
+        return false;
+    }
+    if (!avio_ensure()) {
+        snprintf(g_pl_err, sizeof(g_pl_err), "AVIO 分配失败");
+        release_all();
+        g_pl.open = false;
+        return false;
+    }
+
+    s_avio->seekable = AVIO_SEEKABLE_NORMAL;
+    s_fmt = avformat_alloc_context();
+    if (!s_fmt) {
+        snprintf(g_pl_err, sizeof(g_pl_err), "avformat_alloc_context 失败");
+        release_all();
+        g_pl.open = false;
+        return false;
+    }
+    s_fmt->pb = s_avio;
+    s_fmt->flags |= AVFMT_FLAG_CUSTOM_IO;
+
+    AVDictionary *opts = NULL;
+    av_dict_set(&opts, "probesize", "4000000", 0);
+    av_dict_set(&opts, "analyzeduration", "2000000", 0);
+
+    int ret = avformat_open_input(&s_fmt, NULL, NULL, &opts);
+    av_dict_free(&opts);
     if (ret < 0) {
         s_fmt = NULL;
         set_err("avformat_open_input", ret);

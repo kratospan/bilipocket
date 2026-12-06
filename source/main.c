@@ -482,8 +482,8 @@ static void draw_debug(void)
     stroke_round(x, y, w, h, 12, 2, C_PINK);
 
     char l[5][220];
-    snprintf(l[0], sizeof(l[0]), "romfs %s  font %s  mode %s  page %s",
-             g_romfs ? "OK" : "FAIL", g_font_ok ? "OK" : "FAIL",
+    snprintf(l[0], sizeof(l[0]), "romfs %s  font %s:%s  mode %s  page %s",
+             g_romfs ? "OK" : "FAIL", g_font_ok ? "OK" : "FAIL", font_status(),
              g_mode == MODE_PORT ? "PORT" : "LAND", g_page == PAGE_PLAY ? "PLAY" : "HOME");
     snprintf(l[1], sizeof(l[1]), "open %d  playing %d  audio %d  frames %d",
              g_pl.open, g_pl.playing, g_pl.has_audio, player_frames());
@@ -726,7 +726,9 @@ int main(int argc, char **argv)
     (void)argc; (void)argv;
 
     g_romfs = R_SUCCEEDED(romfsInit());
+    /* 字体：优先系统共享字体（运行时栅格化），拿不到才退回 romfs 点阵 */
     g_font_ok = font_load("romfs:/font.bin") ? 1 : 0;
+    printf("字体来源：%s\n", font_status());
     if (!g_font_ok) {
         consoleInit(NULL);
         printf("font.bin 加载失败：romfs 没打包进去？\n");

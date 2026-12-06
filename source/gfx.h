@@ -33,7 +33,8 @@ void stroke_circle(int cx, int cy, int r, int t, u32 c);
 void v_gradient(int x, int y, int w, int h, u32 top, u32 bottom);
 
 /* 字体 */
-bool font_load(const char *path);     /* romfs:/font.bin */
+bool font_load(const char *atlas_path); /* 优先系统共享字体，其次该点阵图集 */
+const char *font_status(void);          /* sys0.. / file / atlas / none */
 int  text_w(const char *s, int size);
 int  text_h(int size);
 void text(int x, int y, int size, u32 color, const char *s);          /* utf8 */
