@@ -358,7 +358,7 @@ int main(int argc, char **argv)
         consoleExit(NULL);
         return 1;
     }
-    log_line("==== boot %s ====", "1.4.0");
+    log_line("==== boot %s ====", "1.4.1");
     log_line("romfs %d  font %s", g_romfs ? 1 : 0, font_status());
 
     if (R_FAILED(framebufferCreate(&g_fb, nwindowGetDefault(), SCR_W, SCR_H,

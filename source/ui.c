@@ -1115,6 +1115,12 @@ UiHit ui_hit(const UiState *st, int x, int y)
 
 void ui_draw(const UiState *st)
 {
+    /* 每帧按当前模式重建画布：漏掉这一步会导致 g_cv 为 0×0 / 空指针，
+       画面全黑，竖屏旋转时直接空指针崩溃。 */
+    Canvas cv;
+    if (st->mode == MODE_LAND) cv_begin(&cv, SCR_W, SCR_H);
+    else                       cv_begin(&cv, PW, PH);
+
     if (st->mode == MODE_LAND) {
         cv_clear(C_BG);
         land_sidebar(st);
