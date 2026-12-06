@@ -17,6 +17,8 @@
 #include <libswresample/swresample.h>
 
 Player g_pl;
+char g_pl_err[160] = "";
+static int s_frames = 0;
 
 static AVFormatContext *s_fmt = NULL;
 static AVCodecContext  *s_vctx = NULL, *s_actx = NULL;
@@ -105,21 +107,38 @@ static void release_all(void)
     audio_exit();
 }
 
+static void set_err(const char *what, int err)
+{
+    char buf[96] = "";
+    if (err) av_strerror(err, buf, sizeof(buf));
+    snprintf(g_pl_err, sizeof(g_pl_err), "%s%s%s", what, err ? ": " : "", buf);
+}
+
 bool player_open(const char *path, int dx, int dy, int dw, int dh)
 {
     release_all();
     memset(&g_pl, 0, sizeof(g_pl));
+    memset(g_pl_err, 0, sizeof(g_pl_err));
+    s_frames = 0;
     g_pl.volume = 1.0f;
     g_pl.dx = dx; g_pl.dy = dy; g_pl.dw = dw; g_pl.dh = dh;
+    snprintf(g_pl.path, sizeof(g_pl.path), "%s", path ? path : "(null)");
 
     avformat_network_init();
 
-    if (avformat_open_input(&s_fmt, path, NULL, NULL) < 0) {
+    int ret = avformat_open_input(&s_fmt, path, NULL, NULL);
+    if (ret < 0) {
+        s_fmt = NULL;
+        set_err("avformat_open_input", ret);
         release_all();
+        g_pl.open = false;
         return false;
     }
-    if (avformat_find_stream_info(s_fmt, NULL) < 0) {
+    ret = avformat_find_stream_info(s_fmt, NULL);
+    if (ret < 0) {
+        set_err("find_stream_info", ret);
         release_all();
+        g_pl.open = false;
         return false;
     }
 
@@ -135,6 +154,8 @@ bool player_open(const char *path, int dx, int dy, int dw, int dh)
                 if (avcodec_open2(s_vctx, dec, NULL) < 0) {
                     avcodec_free_context(&s_vctx);
                 } else {
+                    g_pl.vw = s_vctx->width;
+                    g_pl.vh = s_vctx->height;
                     s_sws = sws_getContext(s_vctx->width, s_vctx->height, s_vctx->pix_fmt,
                                            dw, dh, AV_PIX_FMT_RGBA,
                                            SWS_FAST_BILINEAR, NULL, NULL, NULL);
@@ -194,6 +215,24 @@ void player_toggle(void)
 }
 
 /* 相对跳转（秒），播放页的左右快退快进用 */
+void player_seek_abs(double sec)
+{
+    if (!g_pl.open || s_vi < 0) return;
+    double t = sec;
+    if (t < 0) t = 0;
+    if (g_pl.dur > 0 && t > g_pl.dur - 0.1) t = g_pl.dur - 0.1;
+    int64_t ts = (int64_t)(t / av_q2d(s_fmt->streams[s_vi]->time_base));
+    if (av_seek_frame(s_fmt, s_vi, ts, AVSEEK_FLAG_BACKWARD) >= 0) {
+        if (s_vctx) avcodec_flush_buffers(s_vctx);
+        if (s_actx) avcodec_flush_buffers(s_actx);
+        g_pl.eof = false;
+        g_pl.pos = t;
+        s_start = av_gettime_relative() / 1000000.0 - t;
+    }
+}
+
+int player_frames(void) { return s_frames; }
+
 void player_seek_rel(double sec)
 {
     if (!g_pl.open || s_vi < 0) return;
@@ -230,6 +269,7 @@ void player_step(void)
             sws_scale(s_sws, (const uint8_t *const *)s_vframe->data, s_vframe->linesize, 0,
                       s_vctx->height, dst_planes, dst_ls);
 
+            s_frames++;
             /* 把这一帧贴进画布 */
             int x0 = g_pl.dx, y0 = g_pl.dy;
             int w = g_pl.dw, h = g_pl.dh;

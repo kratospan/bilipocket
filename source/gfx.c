@@ -153,8 +153,8 @@ void v_gradient(int x, int y, int w, int h, u32 top, u32 bottom)
 
 /* ---------- 字体 ---------- */
 
-#define GW 24
-#define GH 26
+#define GW 48
+#define GH 52
 
 typedef struct {
     u32 cp;
@@ -237,21 +237,49 @@ int text_w(const char *s, int size)
 static void draw_glyph(const GlyphRec *g, int idx, int x, int y, int size, u32 color)
 {
     const u8 *src = g_bmp + (size_t)idx * g_cw * g_ch;
-    /* 半角字符只占格子左侧 adv 列，按 adv 缩放，避免拉丁字母被拉宽 */
     int aw = g->adv > 0 ? (int)g->adv : g_cw;
     if (aw > g_cw) aw = g_cw;
     int tw = (int)((long)aw * size / GW);
     if (tw < 1) tw = 1;
     int th = (int)((long)g_ch * size / GW);
+    if (th < 1) th = 1;
     int a0 = (color >> 24) & 0xFF;
+
+    if (tw >= aw && th >= g_ch) {
+        /* 放大：最近邻，保持边缘锐利 */
+        for (int dy = 0; dy < th; dy++) {
+            int sy = dy * g_ch / th;
+            if (sy >= g_ch) sy = g_ch - 1;
+            for (int dx = 0; dx < tw; dx++) {
+                int sx = dx * aw / tw;
+                if (sx >= aw) sx = aw - 1;
+                int a = src[(size_t)sy * g_cw + sx] * a0 / 255;
+                if (a > 4) blend(x + dx, y + dy, color | 0xFF000000, a);
+            }
+        }
+        return;
+    }
+
+    /* 缩小：源像素按面积取平均，抗锯齿 */
     for (int dy = 0; dy < th; dy++) {
-        int sy = dy * g_ch / (th ? th : 1);
-        if (sy >= g_ch) sy = g_ch - 1;
+        int sy0 = dy * g_ch / th;
+        int sy1 = (dy + 1) * g_ch / th;
+        if (sy1 <= sy0) sy1 = sy0 + 1;
+        if (sy1 > g_ch) sy1 = g_ch;
         for (int dx = 0; dx < tw; dx++) {
-            int sx = dx * aw / tw;
-            if (sx >= aw) sx = aw - 1;
-            int a = src[(size_t)sy * g_cw + sx] * a0 / 255;
-            if (a > 4) blend(x + dx, y + dy, color | 0xFF000000, a);
+            int sx0 = dx * aw / tw;
+            int sx1 = (dx + 1) * aw / tw;
+            if (sx1 <= sx0) sx1 = sx0 + 1;
+            if (sx1 > aw) sx1 = aw;
+            int sum = 0, n = 0;
+            for (int sy = sy0; sy < sy1; sy++) {
+                const u8 *row = src + (size_t)sy * g_cw;
+                for (int sx = sx0; sx < sx1; sx++) { sum += row[sx]; n++; }
+            }
+            if (!n) continue;
+            int v = sum / n;
+            int a = v * a0 / 255;
+            if (a > 2) blend(x + dx, y + dy, color | 0xFF000000, a);
         }
     }
 }

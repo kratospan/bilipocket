@@ -1,19 +1,13 @@
 /*
- * 哔哩哔哩 for Switch —— 原生 UI 原型（libnx + FFmpeg）
+ * BiliPocket · 哔哩口袋 —— Switch 原生客户端原型（libnx + FFmpeg）
  * ------------------------------------------------------------------
  * 纯原生：不加载网页、不跑 HTML。像素自己画，视频自己解。
  *
- * 横屏 1280×720：左侧图标栏 + 顶栏 + 4×3 宫格，A 进播放详情
+ * 横屏 1280×720：左侧图标栏 + 顶栏 + 4×3 宫格
  * 竖屏 720×1280：整块顺时针旋转 90° 铺满屏幕，视频号式 + 底部操作栏
  *
- * 按键
- *   十字 / 左摇杆  移动焦点（竖屏是上下切流）
- *   A             进入 / 播放暂停
- *   B             返回
- *   X             横竖屏切换
- *   L / R         快退 / 快进 10 秒（播放页）
- *   上 / 下       音量 +/-（播放页）
- *   +             退出程序
+ * 触摸：卡片、按钮、进度条、音量条都能点 / 拖
+ * 按键：十字移动焦点 · A 确定/暂停 · B 返回 · X 横竖屏 · L/R 快退快进 · Y 调试信息 · + 退出
  */
 
 #include <switch.h>
@@ -29,9 +23,9 @@
 #define PW    720
 #define PH    1280
 
-/* ---------------- 固定文案数据 ---------------- */
-
 #define ITEM_COUNT 12
+
+/* ---------------- 文案 ---------------- */
 
 static const char *TITLES[ITEM_COUNT] = {
     "把 Switch 的散热改到极限，风扇换成笔记本的",
@@ -99,6 +93,8 @@ static int  g_feed = 0;
 static bool g_show_ctl = true;
 static u64  g_ctl_ms = 0;
 static bool g_romfs = false;
+static bool g_debug = false;
+static int  g_font_ok = 0;
 
 static Framebuffer g_fb;
 static PadState g_pad;
@@ -106,6 +102,19 @@ static PadState g_pad;
 static u64 now_ms(void)
 {
     return armTicksToNs(svcGetSystemTick()) / 1000000ULL;
+}
+
+typedef struct { int x, y, w, h; } Rect;
+
+static bool in_rect(Rect r, int px, int py)
+{
+    return px >= r.x && py >= r.y && px < r.x + r.w && py < r.y + r.h;
+}
+
+static Rect R(int x, int y, int w, int h)
+{
+    Rect r = { x, y, w, h };
+    return r;
 }
 
 /* ---------------- 图标 ---------------- */
@@ -154,6 +163,12 @@ static void icon_user(int cx, int cy, int s, u32 c)
     fill_round(cx - s / 2 + 2, cy + 1, s - 4, s / 2, s / 4, c);
 }
 
+static void icon_rotate(int cx, int cy, int s, u32 c)
+{
+    stroke_circle(cx, cy, s / 2, 3, c);
+    fill_rect(cx + s / 2 - 5, cy - s / 2 - 1, 7, 7, c);
+}
+
 /* ---------------- 横屏：侧栏 + 顶栏 ---------------- */
 
 static const char *NAV_TEXT[5] = {"推荐", "分区", "动态", "收藏", "我的"};
@@ -184,19 +199,19 @@ static void draw_topbar(void)
 
     fill_round(120, 26, 36, 36, 12, C_PINK);
     fill_rect(133, 36, 8, 16, RGBA(0xFF, 0xFF, 0xFF, 0xE8));
-    text(170, 28, 30, C_TX, "推荐");
+    text(170, 26, 30, C_TX, "推荐");
 
     stroke_circle(1034, 44, 17, 2, C_TX2);
     fill_rect(1047, 56, 12, 3, C_TX2);
 
-    fill_round(1074, 24, 78, 40, 20, C_PINK);
-    text_center(1113, 32, 18, RGBA(0xFF, 0xFF, 0xFF, 0xFF), "登录");
+    fill_round(1074, 22, 78, 44, 22, C_PINK);
+    text_center(1113, 31, 18, RGBA(0xFF, 0xFF, 0xFF, 0xFF), "登录");
 
     fill_circle(1186, 44, 19, C_CARD2);
     fill_circle(1186, 44, 8, C_TX2);
 
     fill_circle(1236, 44, 19, C_CARD2);
-    stroke_round(1228, 36, 12, 16, 3, 2, C_TX2);
+    icon_rotate(1236, 44, 18, C_TX2);
 }
 
 /* ---------------- 横屏：4×3 宫格 ---------------- */
@@ -226,8 +241,8 @@ static void draw_grid(void)
         fill_round(x, y, GCW, GCH, 14, C_CARD);
         card_cover(x, y, GCW, COVER_H, i);
 
-        text_clip(x + 12, y + 134, 17, C_TX, TITLES[i], GCW - 24);
-        text_clip(x + 12, y + 158, 13, C_TX2, UPS[i], GCW - 24);
+        text_clip(x + 12, y + 132, 17, C_TX, TITLES[i], GCW - 24);
+        text_clip(x + 12, y + 156, 13, C_TX2, UPS[i], GCW - 24);
 
         if (i == g_focus) stroke_round(x - 4, y - 4, GCW + 8, GCH + 8, 16, 4, C_PINK);
     }
@@ -250,17 +265,36 @@ static void fmt_time(char *buf, size_t n, double t)
     snprintf(buf, n, "%02d:%02d", s / 60, s % 60);
 }
 
-static void draw_play_icon(int cx, int cy, bool playing)
+typedef struct {
+    Rect play, prog, speed, vol, full;
+    int  px0, px1, vtop, vbot;
+} BarGeo;
+
+static BarGeo bar_geometry(int x, int y, int w)
 {
-    if (playing) {
-        fill_rect(cx - 5, cy - 8, 4, 16, C_TX);
-        fill_rect(cx + 2, cy - 8, 4, 16, C_TX);
-    } else {
-        for (int i = 0; i < 8; i++) {
-            int h = 8 - i;
-            fill_rect(cx - 4 + i, cy - h, 2, h * 2, C_TX);
-        }
-    }
+    BarGeo g;
+    memset(&g, 0, sizeof(g));
+
+    char t1[16], t2[16];
+    fmt_time(t1, sizeof(t1), g_pl.pos);
+    fmt_time(t2, sizeof(t2), g_pl.dur);
+    int pw = text_w(t1, 15);
+
+    g.px0 = x + 48 + pw + 22 + text_w(t2, 15);
+    g.px1 = x + w - 216;
+    if (g.px1 < g.px0 + 60) g.px1 = g.px0 + 60;
+
+    g.play  = R(x - 2, y - 22, 44, 44);
+    g.prog  = R(g.px0 - 12, y - 14, (g.px1 - g.px0) + 24, 28);
+
+    int bx = x + w - 200;
+    g.speed = R(bx, y - 16, 54, 32);
+    g.vol   = R(bx + 84 - 18, y - 140, 36, 176);
+    g.full  = R(bx + 138 - 20, y - 20, 40, 40);
+
+    g.vtop = y - 30 - 96 + 10;
+    g.vbot = y - 30 - 10;
+    return g;
 }
 
 static void draw_bar(int x, int y, int w)
@@ -269,29 +303,32 @@ static void draw_bar(int x, int y, int w)
     fmt_time(t1, sizeof(t1), g_pl.pos);
     fmt_time(t2, sizeof(t2), g_pl.dur);
 
-    /* 播放 / 暂停 */
+    BarGeo geo = bar_geometry(x, y, w);
+
     fill_circle(x + 20, y, 20, RGBA(0, 0, 0, 0x90));
-    draw_play_icon(x + 20, y, g_pl.playing);
+    if (g_pl.playing) {
+        fill_rect(x + 15, y - 8, 4, 16, C_TX);
+        fill_rect(x + 22, y - 8, 4, 16, C_TX);
+    } else {
+        for (int i = 0; i < 8; i++) {
+            int h = 8 - i;
+            fill_rect(x + 16 + i, y - h, 2, h * 2, C_TX);
+        }
+    }
 
     text(x + 48, y - 9, 15, C_TX, t1);
     int pw = text_w(t1, 15);
     text(x + 48 + pw + 6, y - 9, 15, C_TX2, "/");
     text(x + 48 + pw + 16, y - 9, 15, C_TX2, t2);
 
-    /* 进度条 */
-    int px0 = x + 48 + pw + 22 + text_w(t2, 15);
-    int px1 = x + w - 240;
-    if (px1 > px0 + 40) {
-        fill_round(px0, y - 2, px1 - px0, 4, 2, RGBA(0xFF, 0xFF, 0xFF, 0x38));
-        double p = g_pl.dur > 0 ? g_pl.pos / g_pl.dur : 0;
-        if (p < 0) p = 0;
-        if (p > 1) p = 1;
-        int fw = (int)((px1 - px0) * p);
-        if (fw > 3) fill_round(px0, y - 2, fw, 4, 2, C_PINK);
-        fill_circle(px0 + fw, y, 8, C_PINK);
-    }
+    fill_round(geo.px0, y - 2, geo.px1 - geo.px0, 4, 2, RGBA(0xFF, 0xFF, 0xFF, 0x38));
+    double p = g_pl.dur > 0 ? g_pl.pos / g_pl.dur : 0;
+    if (p < 0) p = 0;
+    if (p > 1) p = 1;
+    int fw = (int)((geo.px1 - geo.px0) * p);
+    if (fw > 3) fill_round(geo.px0, y - 2, fw, 4, 2, C_PINK);
+    fill_circle(geo.px0 + fw, y, 8, C_PINK);
 
-    /* 倍速 / 音量 / 全屏 */
     int bx = x + w - 200;
     fill_round(bx, y - 15, 54, 30, 15, RGBA(0, 0, 0, 0x90));
     text_center(bx + 27, y - 9, 15, C_TX, "1.0x");
@@ -303,9 +340,7 @@ static void draw_bar(int x, int y, int w)
         fill_rect(bx + 83 + i * 4, y - h / 2, 2, h, C_TX);
     }
 
-    /* 音量：竖条贴在音量按钮正上方 */
-    int vx = bx + 84;
-    int vch = 96, vbot = y - 30;
+    int vx = bx + 84, vch = 96, vbot = y - 30;
     fill_round(vx - 13, vbot - vch, 26, vch, 13, RGBA(0, 0, 0, 0x90));
     fill_round(vx - 3, vbot - vch + 10, 6, vch - 20, 3, RGBA(0xFF, 0xFF, 0xFF, 0x33));
     int fh = (int)((vch - 20) * g_pl.volume);
@@ -331,13 +366,19 @@ static void draw_land_play(bool with_video)
 
     if (!with_video) {
         fill_round(LVX, LVY, LVW, LVH, 12, C_BLACK);
-        text_center(LVX + LVW / 2, LVY + LVH / 2 - 12, 20, C_TX2, "点击 A 开始播放");
+        text_center(LVX + LVW / 2, LVY + LVH / 2 - 44, 24, C_TX2, "视频没打开");
+        if (g_pl_err[0]) {
+            char buf[200];
+            snprintf(buf, sizeof(buf), "%s", g_pl_err);
+            text_clip(LVX + 30, LVY + LVH / 2 - 4, 16, C_TX2, buf, LVW - 60);
+        }
+        text_center(LVX + LVW / 2, LVY + LVH / 2 + 40, 15, C_PINK, "按 Y 查看调试信息");
     }
 
     int cx = LVX + LVW + 24;
     int cw = SCR_W - cx - 24;
     fill_round(cx, LVY, cw, 470, 14, C_CARD);
-    text(cx + 20, LVY + 16, 20, C_TX, "评论 1.2 万");
+    text(cx + 20, LVY + 14, 20, C_TX, "评论 1.2 万");
 
     const char *cmts[5] = {
         "这个风扇型号能给个链接吗，找了好久",
@@ -357,11 +398,11 @@ static void draw_land_play(bool with_video)
     text(LVX, iy + 34, 14, C_TX2, METAS[g_focus % ITEM_COUNT]);
 
     fill_circle(LVX + 20, iy + 78, 19, C_CARD2);
-    text(LVX + 50, iy + 66, 16, C_TX, UPS[g_focus % ITEM_COUNT]);
-    text(LVX + 50, iy + 88, 13, C_TX2, "42.8 万粉丝 · 182 个视频");
+    text(LVX + 50, iy + 64, 16, C_TX, UPS[g_focus % ITEM_COUNT]);
+    text(LVX + 50, iy + 86, 13, C_TX2, "42.8 万粉丝 · 182 个视频");
 
-    fill_round(LVX + LVW - 92, iy + 66, 88, 34, 17, C_PINK);
-    text_center(LVX + LVW - 48, iy + 74, 15, RGBA(0xFF, 0xFF, 0xFF, 0xFF), "+ 关注");
+    fill_round(LVX + LVW - 92, iy + 62, 88, 34, 17, C_PINK);
+    text_center(LVX + LVW - 48, iy + 70, 15, RGBA(0xFF, 0xFF, 0xFF, 0xFF), "+ 关注");
 
     if (g_show_ctl) {
         fill_rect(LVX, LVY + LVH - 62, LVW, 62, RGBA(0, 0, 0, 0x60));
@@ -371,41 +412,51 @@ static void draw_land_play(bool with_video)
 
 /* ---------------- 竖屏 ---------------- */
 
-static void draw_port_ui(bool with_video)
+static Rect port_rotate_rect(void) { return R(PW - 86, 18, 68, 68); }
+
+static void draw_port_ui(bool with_video, bool show_err)
 {
     if (!with_video) {
         v_gradient(0, 0, PW, PH, RGBA(0x24, 0x10, 0x2A, 0xFF), RGBA(0x08, 0x08, 0x0E, 0xFF));
-        text_center(PW / 2, PH / 2 - 20, 22, C_TX2, "按 A 开始播放");
+    }
+    if (show_err) {
+        text_center(PW / 2, PH / 2 - 70, 24, C_TX2, "视频没打开");
+        if (g_pl_err[0]) {
+            char buf[200];
+            snprintf(buf, sizeof(buf), "%s", g_pl_err);
+            text_clip(34, PH / 2 - 24, 16, C_TX2, buf, PW - 68);
+        }
+        text_center(PW / 2, PH / 2 + 24, 15, C_PINK, "按 Y 查看调试信息");
     }
 
-    /* 顶部标签 */
     fill_rect(0, 0, PW, 100, RGBA(0, 0, 0, 0x44));
     const char *tabs[5] = {"关注", "推荐", "热门", "影视", "直播"};
     for (int i = 0; i < 5; i++) {
         bool on = (i == 1);
         u32 col = on ? RGBA(0xFF, 0xFF, 0xFF, 0xFF) : RGBA(0xFF, 0xFF, 0xFF, 0x9A);
-        text_center(72 + i * 144, 32, 22, col, tabs[i]);
-        if (on) fill_round(72 + i * 144 - 14, 64, 28, 4, 2, C_TX);
+        text_center(72 + i * 132, 30, 22, col, tabs[i]);
+        if (on) fill_round(72 + i * 132 - 14, 62, 28, 4, 2, C_TX);
     }
 
-    /* 信息块：贴着底栏上方，别挡画面中间 */
+    Rect rr = port_rotate_rect();
+    fill_circle(rr.x + rr.w / 2, rr.y + rr.h / 2, 26, RGBA(0, 0, 0, 0x60));
+    icon_rotate(rr.x + rr.w / 2, rr.y + rr.h / 2, 24, C_TX);
+
     fill_rect(0, 1000, PW, 160, RGBA(0, 0, 0, 0x40));
-    text(28, 1012, 18, RGBA(0xFF, 0xFF, 0xFF, 0xC8), "@演示片源");
-    text_clip(28, 1042, 26, C_TX, TITLES[g_feed % ITEM_COUNT], PW - 56);
-    text(28, 1082, 14, RGBA(0xFF, 0xFF, 0xFF, 0x99), METAS[g_feed % ITEM_COUNT]);
+    text(28, 1008, 18, RGBA(0xFF, 0xFF, 0xFF, 0xC8), "@演示片源");
+    text_clip(28, 1038, 26, C_TX, TITLES[g_feed % ITEM_COUNT], PW - 56);
+    text(28, 1078, 14, RGBA(0xFF, 0xFF, 0xFF, 0x99), METAS[g_feed % ITEM_COUNT]);
 
-    fill_circle(40, 1122, 12, RGBA(0, 0, 0, 0x60));
-    text(58, 1112, 16, C_TX, "8321");
-    fill_circle(148, 1122, 12, RGBA(0, 0, 0, 0x60));
-    text(166, 1112, 16, C_TX, "评论区");
+    fill_circle(40, 1120, 12, RGBA(0, 0, 0, 0x60));
+    text(58, 1110, 16, C_TX, "8321");
+    fill_circle(148, 1120, 12, RGBA(0, 0, 0, 0x60));
+    text(166, 1110, 16, C_TX, "评论区");
 
-    /* 底栏 */
     if (g_show_ctl) {
-        fill_rect(0, 1150, PW, 60, RGBA(0, 0, 0, 0x50));
+        fill_rect(0, 1150, PW, 62, RGBA(0, 0, 0, 0x50));
         draw_bar(20, 1180, PW - 40);
     }
 
-    /* 底部标签栏 */
     fill_rect(0, PH - 128, PW, 128, RGBA(0x0B, 0x0B, 0x10, 0xE6));
     fill_rect(0, PH - 128, PW, 1, C_LINE);
     for (int i = 0; i < 5; i++) {
@@ -421,29 +472,52 @@ static void draw_port_ui(bool with_video)
     }
 }
 
+/* ---------------- 调试面板 ---------------- */
+
+static void draw_debug(void)
+{
+    int w = 780, h = 216, x = 20, y = 20;
+    if (g_mode == MODE_PORT) { w = PW - 40; x = 20; h = 250; y = 118; }
+    fill_round(x, y, w, h, 12, RGBA(0, 0, 0, 0xD8));
+    stroke_round(x, y, w, h, 12, 2, C_PINK);
+
+    char l[5][220];
+    snprintf(l[0], sizeof(l[0]), "romfs %s  font %s  mode %s  page %s",
+             g_romfs ? "OK" : "FAIL", g_font_ok ? "OK" : "FAIL",
+             g_mode == MODE_PORT ? "PORT" : "LAND", g_page == PAGE_PLAY ? "PLAY" : "HOME");
+    snprintf(l[1], sizeof(l[1]), "open %d  playing %d  audio %d  frames %d",
+             g_pl.open, g_pl.playing, g_pl.has_audio, player_frames());
+    snprintf(l[2], sizeof(l[2]), "video %dx%d  dur %.1f  pos %.2f  vol %.2f",
+             g_pl.vw, g_pl.vh, g_pl.dur, g_pl.pos, g_pl.volume);
+    snprintf(l[3], sizeof(l[3]), "path %s", g_pl.path[0] ? g_pl.path : "-");
+    snprintf(l[4], sizeof(l[4]), "err  %s", g_pl_err[0] ? g_pl_err : "-");
+
+    for (int i = 0; i < 5; i++)
+        text_clip(x + 16, y + 14 + i * 38, 17, (i == 4 && g_pl_err[0]) ? C_PINK : C_TX, l[i], w - 32);
+}
+
 /* ---------------- 播放控制 ---------------- */
 
-static const char *clip_path(bool portrait)
+static bool try_open(const char *name, int dx, int dy, int dw, int dh)
 {
-    static char path[96];
-    const char *name = portrait ? "clipv.mp4" : "clipw.mp4";
+    static char path[128];
     if (g_romfs) {
         snprintf(path, sizeof(path), "romfs:/%s", name);
-        FILE *f = fopen(path, "rb");
-        if (f) { fclose(f); return path; }
+        if (player_open(path, dx, dy, dw, dh)) return true;
     }
     snprintf(path, sizeof(path), "sdmc:/switch/bilipocket/videos/%s", name);
-    return path;
+    if (player_open(path, dx, dy, dw, dh)) return true;
+    return false;
 }
 
 static void start_play(void)
 {
     g_page = PAGE_PLAY;
     if (g_mode == MODE_LAND) {
-        player_open(clip_path(false), LVX, LVY, LVW, LVH);
+        try_open("clipw.mp4", LVX, LVY, LVW, LVH);
     } else {
-        if (g_feed % ITEM_COUNT == 1) player_open(clip_path(true), 0, 0, PW, PH);
-        else player_open(clip_path(false), 0, (PH - 405) / 2, PW, 405);
+        if (g_feed % ITEM_COUNT == 1) try_open("clipv.mp4", 0, 0, PW, PH);
+        else try_open("clipw.mp4", 0, (PH - 405) / 2, PW, 405);
     }
     g_show_ctl = true;
     g_ctl_ms = now_ms();
@@ -455,10 +529,162 @@ static void stop_play(void)
     g_page = PAGE_HOME;
 }
 
-/* ---------------- 输入 ---------------- */
+static void toggle_ctl(void)
+{
+    g_show_ctl = !g_show_ctl;
+    g_ctl_ms = now_ms();
+}
+
+/* ---------------- 触摸 ---------------- */
+
+typedef enum { DRAG_NONE, DRAG_PROG, DRAG_VOL, DRAG_SWIPE } DragKind;
+
+static bool     s_down = false;
+static int      s_x0, s_y0, s_lx, s_ly;
+static DragKind s_drag = DRAG_NONE;
+
+static void map_touch(int sx, int sy, int *cx, int *cy)
+{
+    if (g_mode == MODE_PORT) {
+        *cx = sy;
+        *cy = (PH - 1) - sx;
+    } else {
+        *cx = sx;
+        *cy = sy;
+    }
+}
+
+static BarGeo cur_bar_geo(void)
+{
+    if (g_mode == MODE_LAND) return bar_geometry(LVX + 16, LVY + LVH - 30, LVW - 32);
+    return bar_geometry(20, 1180, PW - 40);
+}
+
+static void seek_by_x(BarGeo geo, int x)
+{
+    if (g_pl.dur <= 0) return;
+    double r = (double)(x - geo.px0) / (double)(geo.px1 - geo.px0);
+    if (r < 0) r = 0;
+    if (r > 1) r = 1;
+    player_seek_abs(r * g_pl.dur);
+    g_show_ctl = true;
+    g_ctl_ms = now_ms();
+}
+
+static void vol_by_y(BarGeo geo, int y)
+{
+    double r = (double)(geo.vbot - y) / (double)(geo.vbot - geo.vtop);
+    if (r < 0) r = 0;
+    if (r > 1) r = 1;
+    g_pl.volume = (float)r;
+    g_show_ctl = true;
+    g_ctl_ms = now_ms();
+}
+
+static void tap_land_home(int x, int y)
+{
+    if (in_rect(R(1216, 24, 42, 42), x, y)) { g_mode = MODE_PORT; g_feed = 0; start_play(); return; }
+
+    for (int i = 0; i < 5; i++)
+        if (in_rect(R(0, 128 + i * 96 - 46, 96, 92), x, y)) return;
+
+    for (int i = 0; i < ITEM_COUNT; i++) {
+        int r = i / 4, c = i % 4;
+        if (in_rect(R(GX + c * (GCW + GGAP), GY + r * (GCH + GGAP), GCW, GCH), x, y)) {
+            g_focus = i;
+            start_play();
+            return;
+        }
+    }
+}
+
+static void tap_land_play(int x, int y)
+{
+    if (g_show_ctl) {
+        BarGeo geo = cur_bar_geo();
+        if (in_rect(geo.play, x, y))  { player_toggle(); g_show_ctl = true; g_ctl_ms = now_ms(); return; }
+        if (in_rect(geo.speed, x, y)) return;
+        if (in_rect(geo.full, x, y))  { g_mode = MODE_PORT; start_play(); return; }
+        if (in_rect(geo.prog, x, y))  { seek_by_x(geo, x); return; }
+    }
+    if (in_rect(R(LVX, LVY, LVW, LVH), x, y)) { toggle_ctl(); return; }
+    if (in_rect(R(1216, 24, 42, 42), x, y)) { g_mode = MODE_PORT; start_play(); }
+}
+
+static void tap_port(int x, int y)
+{
+    if (in_rect(port_rotate_rect(), x, y)) { stop_play(); g_mode = MODE_LAND; return; }
+
+    if (g_show_ctl) {
+        BarGeo geo = cur_bar_geo();
+        if (in_rect(geo.play, x, y)) { player_toggle(); g_show_ctl = true; g_ctl_ms = now_ms(); return; }
+        if (in_rect(geo.full, x, y)) { stop_play(); g_mode = MODE_LAND; return; }
+        if (in_rect(geo.prog, x, y)) { seek_by_x(geo, x); return; }
+    }
+
+    if (y < PH - 140) { toggle_ctl(); return; }
+
+    for (int i = 0; i < 5; i++)
+        if (in_rect(R(72 + i * 144 - 72, PH - 128, 144, 128), x, y)) return;
+}
+
+static void tap_at(int x, int y)
+{
+    if (g_mode == MODE_LAND) {
+        if (g_page == PAGE_HOME) tap_land_home(x, y);
+        else tap_land_play(x, y);
+    } else {
+        tap_port(x, y);
+    }
+}
+
+static void touch_step(void)
+{
+    HidTouchScreenState st;
+    memset(&st, 0, sizeof(st));
+    size_t n = hidGetTouchScreenStates(&st, 1);
+    bool down = (n > 0 && st.count > 0);
+
+    int cx = 0, cy = 0;
+    if (down) map_touch((int)st.touches[0].x, (int)st.touches[0].y, &cx, &cy);
+
+    if (down && !s_down) {
+        s_x0 = s_lx = cx;
+        s_y0 = s_ly = cy;
+        s_drag = DRAG_NONE;
+
+        if (g_page == PAGE_PLAY && g_show_ctl) {
+            BarGeo geo = cur_bar_geo();
+            if (in_rect(geo.prog, cx, cy)) { s_drag = DRAG_PROG; seek_by_x(geo, cx); }
+            else if (in_rect(geo.vol, cx, cy) && g_mode == MODE_LAND) { s_drag = DRAG_VOL; vol_by_y(geo, cy); }
+        }
+    } else if (down && s_down) {
+        if (s_drag == DRAG_NONE && abs(cx - s_x0) + abs(cy - s_y0) > 26) {
+            if (g_mode == MODE_PORT && abs(cy - s_y0) > abs(cx - s_x0)) s_drag = DRAG_SWIPE;
+        }
+        if (s_drag == DRAG_PROG) seek_by_x(cur_bar_geo(), cx);
+        else if (s_drag == DRAG_VOL) vol_by_y(cur_bar_geo(), cy);
+        s_lx = cx;
+        s_ly = cy;
+    } else if (!down && s_down) {
+        if (s_drag == DRAG_NONE && abs(s_lx - s_x0) + abs(s_ly - s_y0) < 30)
+            tap_at(s_x0, s_y0);
+        else if (s_drag == DRAG_SWIPE) {
+            int dy = s_ly - s_y0;
+            if (dy < -90)      { g_feed = (g_feed + 1) % ITEM_COUNT; stop_play(); start_play(); }
+            else if (dy > 90)  { g_feed = (g_feed + ITEM_COUNT - 1) % ITEM_COUNT; stop_play(); start_play(); }
+        }
+        s_drag = DRAG_NONE;
+    }
+    s_down = down;
+}
+
+/* ---------------- 按键 ---------------- */
 
 static void step_input(u64 k)
 {
+    if (k & HidNpadButton_Y) { g_debug = !g_debug; return; }
+
     if (g_page == PAGE_PLAY) {
         if (k & HidNpadButton_B) { stop_play(); return; }
         if (k & HidNpadButton_A) { player_toggle(); g_show_ctl = true; g_ctl_ms = now_ms(); }
@@ -472,10 +698,7 @@ static void step_input(u64 k)
             g_pl.volume -= 0.08f; if (g_pl.volume < 0.0f) g_pl.volume = 0.0f;
             g_show_ctl = true; g_ctl_ms = now_ms();
         }
-        if (k & HidNpadButton_X) {
-            g_mode = (g_mode == MODE_LAND) ? MODE_PORT : MODE_LAND;
-            stop_play();
-        }
+        if (k & HidNpadButton_X) { stop_play(); g_mode = (g_mode == MODE_LAND) ? MODE_PORT : MODE_LAND; }
         return;
     }
 
@@ -503,7 +726,8 @@ int main(int argc, char **argv)
     (void)argc; (void)argv;
 
     g_romfs = R_SUCCEEDED(romfsInit());
-    if (!font_load("romfs:/font.bin")) {
+    g_font_ok = font_load("romfs:/font.bin") ? 1 : 0;
+    if (!g_font_ok) {
         consoleInit(NULL);
         printf("font.bin 加载失败：romfs 没打包进去？\n");
         consoleUpdate(NULL);
@@ -519,6 +743,7 @@ int main(int argc, char **argv)
 
     padConfigureInput(1, HidNpadStyleSet_NpadStandard);
     padInitializeDefault(&g_pad);
+    hidInitializeTouchScreen();
 
     Canvas cv;
     bool rot = false;
@@ -529,6 +754,7 @@ int main(int argc, char **argv)
         if (k & HidNpadButton_Plus) break;
 
         step_input(k);
+        touch_step();
 
         rot = (g_mode == MODE_PORT);
         cv_begin(&cv, rot ? PW : SCR_W, rot ? PH : SCR_H);
@@ -537,13 +763,15 @@ int main(int argc, char **argv)
             cv_clear(C_BLACK);
             player_step();
             bool vid = g_pl.open;
-            if (rot) draw_port_ui(vid);
+            if (rot) draw_port_ui(vid, !vid);
             else     draw_land_play(vid);
             if (g_show_ctl && now_ms() - g_ctl_ms > 5000) g_show_ctl = false;
         } else {
-            if (rot) { cv_clear(C_BLACK); draw_port_ui(false); }
-            else     draw_land_home();
+            if (rot) { cv_clear(C_BLACK); draw_port_ui(false, false); }
+            else       draw_land_home();
         }
+
+        if (g_debug) draw_debug();
 
         present(&g_fb, rot);
         svcSleepThread(16000000ULL);

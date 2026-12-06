@@ -5,16 +5,16 @@ gen_font.py —— 从源码里扫描用到的字符，用系统中文字体渲�
 
 容器格式（与 source/gfx.c 的 font_load 对齐）：
   magic  : "FNT1"
-  u32[4] : count, cell_w(24), cell_h(26), bitmap_offset
+  u32[4] : count, cell_w(48), cell_h(52), bitmap_offset
   记录   : count × { u32 codepoint; u16 adv; u16 pad }   ← 按 codepoint 升序，供二分查找
   位图   : count × cell_w × cell_h 灰度（0..255），每字一格，左对齐
 """
 import os, re, struct, sys
 from PIL import Image, ImageDraw, ImageFont
 
-CELL_W, CELL_H = 24, 26
-ADV_WIDE = 24     # 中日韩等全角
-ADV_HALF = 16     # 半角 ASCII（16/24 宽度，接近窄体数字的比例）
+CELL_W, CELL_H = 48, 52
+ADV_WIDE = 48     # 中日韩等全角
+ADV_HALF = 32     # 半角 ASCII（32/48 宽度，接近窄体数字的比例）
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "source")
@@ -33,8 +33,8 @@ def pick_font():
     for path, idx in CANDIDATES:
         if os.path.exists(path):
             try:
-                big = ImageFont.truetype(path, 23, index=idx)
-                small = ImageFont.truetype(path, 21, index=idx)
+                big = ImageFont.truetype(path, 46, index=idx)
+                small = ImageFont.truetype(path, 42, index=idx)
                 return path, idx, big, small
             except Exception:
                 continue
@@ -63,19 +63,19 @@ def render(ch, font_big, font_small):
     cell = Image.new("L", (CELL_W, CELL_H), 0)
     img = Image.new("L", (CELL_W * 3, CELL_H * 2), 0)
     d = ImageDraw.Draw(img)
-    d.text((CELL_W, 20), ch, font=font, fill=255)   # 左基线：x 留白，基线 y=20
+    d.text((CELL_W, 44), ch, font=font, fill=255)   # 左基线：x 留白，基线 y=20
     bbox = img.getbbox()
     if not bbox:
         return cell, adv
     glyph = img.crop(bbox)
     w, h = glyph.size
-    maxw, maxh = adv, CELL_H - 1
+    maxw, maxh = adv, CELL_H - 2
     if w > maxw or h > maxh:
         s = min(maxw / w, maxh / h)
         glyph = glyph.resize((max(1, int(w * s)), max(1, int(h * s))), Image.LANCZOS)
         w, h = glyph.size
     x = (adv - w) // 2
-    y = CELL_H - 1 - h
+    y = CELL_H - 2 - h
     if x < 0: x = 0
     if y < 0: y = 0
     cell.paste(glyph, (x, y))
