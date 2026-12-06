@@ -97,7 +97,7 @@ char g_load_msg[96] = "";
 #define LOAD_OK   2
 #define LOAD_FAIL 3
 
-static Thread *s_th = NULL;
+static Thread s_th;
 static bool   s_th_live = false;
 static volatile int s_load_state = LOAD_IDLE;
 static char   s_dl_path[128] = "sdmc:/switch/bilipocket/v.mp4";
@@ -164,10 +164,9 @@ static void load_worker(void *arg)
 
 static void load_stop(void)
 {
-    if (s_th_live && s_th) {
-        threadWaitForExit(s_th);
-        threadClose(s_th);
-        s_th = NULL;
+    if (s_th_live) {
+        threadWaitForExit(&s_th);
+        threadClose(&s_th);
         s_th_live = false;
     }
     s_load_state = LOAD_IDLE;
@@ -211,8 +210,10 @@ static void open_video(int idx)
     s_load_idx = idx;
     snprintf(g_load_msg, sizeof(g_load_msg), "正在连接…");
     s_load_state = LOAD_RUN;
-    s_th = threadCreate(load_worker, (void *)(intptr_t)idx, NULL, 0x100000, 0x2C, -2, false);
-    if (!s_th) {
+    /* libnx 4.x：threadCreate 只建对象，要再 threadStart 才真正跑 */
+    if (R_FAILED(threadCreate(&s_th, load_worker, (void *)(intptr_t)idx,
+                              NULL, 0x100000, 0x2C, -2, false)) ||
+        R_FAILED(threadStart(&s_th))) {
         load_fail("线程创建失败");
         return;
     }

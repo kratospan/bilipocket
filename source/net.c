@@ -33,8 +33,8 @@ bool net_init(void)
 {
     if (s_inited) return true;
     /* 先起 socket：curl 的 DNS 解析走 libnx 的 getaddrinfo */
-    if (R_FAILED(socketInit())) {
-        snprintf(s_err, sizeof(s_err), "socketInit 失败（没网？）");
+    if (R_FAILED(socketInitializeDefault())) {
+        snprintf(s_err, sizeof(s_err), "socketInitializeDefault 失败（没网？）");
         return false;
     }
     if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
