@@ -19,7 +19,7 @@ ROMFS       :=  romfs
 
 APP_TITLE   :=  BiliPocket
 APP_AUTHOR  :=  Kratospan
-APP_VERSION :=  1.3.0
+APP_VERSION :=  1.4.0
 
 # 菜单图标：仓库根目录的 icon.jpg（nacptool 的 --icon 必须排在 outfile 之后）
 APP_ICON    :=  $(TOPDIR)/icon.jpg
@@ -80,7 +80,7 @@ export INCLUDE   :=  $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
 
 export LIBPATHS  :=  $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
-export NROFLAGS  +=  --nacp=$(TOPDIR)/$(TARGET).nacp --romfsdir=$(TOPDIR)/$(ROMFS)
+export NROFLAGS  +=  --nacp=$(TOPDIR)/$(TARGET).nacp --romfsdir=$(TOPDIR)/$(ROMFS) --icon=$(APP_ICON)
 
 .PHONY: $(BUILD) clean all
 

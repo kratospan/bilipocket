@@ -75,9 +75,12 @@ def render(ch, font_big, font_small):
         glyph = glyph.resize((max(1, int(w * s)), max(1, int(h * s))), Image.LANCZOS)
         w, h = glyph.size
     x = (adv - w) // 2
-    y = CELL_H - 2 - h
+    # 保持每个字相对基线的原始位置（直接用裁剪时的 y），这样「一」不会掉到
+    # 基线下面、逗号句号也不会浮到半空；只做一次常量微调避免贴边。
+    y = bbox[1] - 1
     if x < 0: x = 0
     if y < 0: y = 0
+    if y + h > CELL_H: y = CELL_H - h
     cell.paste(glyph, (x, y))
     return cell, adv
 

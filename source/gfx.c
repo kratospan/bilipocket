@@ -49,6 +49,14 @@ static inline void blend(int x, int y, u32 c, int a)
     *d = (u32)rr | ((u32)gg << 8) | ((u32)bb << 16) | ((u32)aa << 24);
 }
 
+/* 带 alpha 的落点：不透明直接写，半透明走混色（圆角/圆/三角都要用，否则半透明色块四角会变实） */
+static inline void pix(int x, int y, u32 c)
+{
+    int a = (int)((c >> 24) & 0xFF);
+    if (a >= 255) put(x, y, c);
+    else if (a > 0) blend(x, y, c, a);
+}
+
 void fill_rect(int x, int y, int w, int h, u32 c)
 {
     fill_rect_a(x, y, w, h, c, 255);
@@ -85,10 +93,10 @@ void fill_round(int x, int y, int w, int h, int r, u32 c)
         for (int dx = 0; dx < r; dx++) {
             int ddx = r - dx - 1, ddy = r - dy - 1;
             if (ddx * ddx + ddy * ddy <= r * r) {
-                put(x + dx, y + dy, c);
-                put(x + w - 1 - dx, y + dy, c);
-                put(x + dx, y + h - 1 - dy, c);
-                put(x + w - 1 - dx, y + h - 1 - dy, c);
+                pix(x + dx, y + dy, c);
+                pix(x + w - 1 - dx, y + dy, c);
+                pix(x + dx, y + h - 1 - dy, c);
+                pix(x + w - 1 - dx, y + h - 1 - dy, c);
             }
         }
     }
@@ -114,7 +122,7 @@ void stroke_round(int x, int y, int w, int h, int r, int t, u32 c)
         for (int xx = x; xx < x + w; xx++) {
             if (inside_round(xx, yy, x, y, w, h, r2) &&
                 !inside_round(xx, yy, x + t, y + t, w - 2 * t, h - 2 * t, ir))
-                put(xx, yy, c);
+                pix(xx, yy, c);
         }
     }
 }
@@ -125,7 +133,7 @@ void fill_circle(int cx, int cy, int r, u32 c)
         int dyy = dy * dy;
         int dx = 0;
         while ((dx + 1) * (dx + 1) + dyy <= r * r) dx++;
-        for (int xx = cx - dx; xx <= cx + dx; xx++) put(xx, cy + dy, c);
+        for (int xx = cx - dx; xx <= cx + dx; xx++) pix(xx, cy + dy, c);
     }
 }
 
@@ -135,7 +143,43 @@ void stroke_circle(int cx, int cy, int r, int t, u32 c)
     for (int dy = -r; dy <= r; dy++) {
         for (int dx = -r; dx <= r; dx++) {
             int d2 = dx * dx + dy * dy;
-            if (d2 <= r * r && d2 >= ri * ri) put(cx + dx, cy + dy, c);
+            if (d2 <= r * r && d2 >= ri * ri) pix(cx + dx, cy + dy, c);
+        }
+    }
+}
+
+void put_px(int x, int y, u32 c) { put(x, y, c); }
+
+void fill_tri(int x1, int y1, int x2, int y2, int x3, int y3, u32 c)
+{
+    int minx = x1 < x2 ? (x1 < x3 ? x1 : x3) : (x2 < x3 ? x2 : x3);
+    int maxx = x1 > x2 ? (x1 > x3 ? x1 : x3) : (x2 > x3 ? x2 : x3);
+    int miny = y1 < y2 ? (y1 < y3 ? y1 : y3) : (y2 < y3 ? y2 : y3);
+    int maxy = y1 > y2 ? (y1 > y3 ? y1 : y3) : (y2 > y3 ? y2 : y3);
+    for (int y = miny; y <= maxy; y++) {
+        for (int x = minx; x <= maxx; x++) {
+            long d1 = (long)(x - x2) * (y1 - y2) - (long)(x1 - x2) * (y - y2);
+            long d2 = (long)(x - x3) * (y2 - y3) - (long)(x2 - x3) * (y - y3);
+            long d3 = (long)(x - x1) * (y3 - y1) - (long)(x3 - x1) * (y - y1);
+            int neg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+            int pos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+            if (!(neg && pos)) pix(x, y, c);
+        }
+    }
+}
+
+void round_mask(int x, int y, int w, int h, int r, u32 bg)
+{
+    if (r <= 0) return;
+    for (int dy = 0; dy < r; dy++) {
+        for (int dx = 0; dx < r; dx++) {
+            int ddx = r - dx - 1, ddy = r - dy - 1;
+            if (ddx * ddx + ddy * ddy > r * r) {
+                put(x + dx, y + dy, bg);
+                put(x + w - 1 - dx, y + dy, bg);
+                put(x + dx, y + h - 1 - dy, bg);
+                put(x + w - 1 - dx, y + h - 1 - dy, bg);
+            }
         }
     }
 }
@@ -151,8 +195,7 @@ void v_gradient(int x, int y, int w, int h, u32 top, u32 bottom)
     }
 }
 
-/* ---------- 字体 ----------
- * 主路径：系统共享字体（plGetSharedFontByType）+ stb_truetype 运行时栅格化，
+/* ---------- 字体 ---------- * 主路径：系统共享字体（plGetSharedFontByType）+ stb_truetype 运行时栅格化，
  *         任意字号都按目标像素尺寸渲一次，灰阶抗锯齿，不是放大的点阵。
  * 兜底路径：romfs:/font.bin（旧的预烘点阵图集），系统字体拿不到时仍然能出字。
  */
@@ -264,13 +307,19 @@ static void atlas_glyph(const GlyphRec *g, int idx, int x, int y, int size, u32 
             int sx1 = (dx + 1) * aw / tw;
             if (sx1 <= sx0) sx1 = sx0 + 1;
             if (sx1 > aw) sx1 = aw;
-            int sum = 0, n = 0;
+            int sum = 0, n = 0, mx = 0;
             for (int sy = sy0; sy < sy1; sy++) {
                 const u8 *row = src + (size_t)sy * g_cw;
-                for (int sx = sx0; sx < sx1; sx++) { sum += row[sx]; n++; }
+                for (int sx = sx0; sx < sx1; sx++) {
+                    int t = row[sx];
+                    sum += t; n++;
+                    if (t > mx) mx = t;
+                }
             }
             if (!n) continue;
-            int v = sum / n;
+            /* 平均值让笔画在缩小时变灰，「一」这种单横会整条消失；
+               取平均值和峰值的中间值，笔画才留得住，又不会糊成一团 */
+            int v = (mx * 3 + sum / n) / 4;
             int a = v * a0 / 255;
             if (a > 2) blend(x + dx, y + dy, color | 0xFF000000, a);
         }
@@ -600,6 +649,60 @@ void text_clip(int x, int y, int size, u32 color, const char *s, int max_w)
         }
         cx += adv;
     }
+}
+
+/* 自动换行：最多 max_lines 行，超出部分最后一行用「…」收尾。返回实际行数 */
+int text_wrap(int x, int y, int size, u32 color, const char *s, int max_w, int max_lines, int line_h)
+{
+    if (!s || !*s || max_lines <= 0) return 0;
+    const char *p = s;
+    int line = 0;
+    while (*p && line < max_lines) {
+        char buf[248];
+        int bl = 0, cut = 0;
+        const char *q = p, *last = p;
+        buf[0] = 0;
+        while (*q) {
+            const char *save = q;
+            u32 cp = utf8_next(&q);
+            char tmp[8];
+            int tn = 0;
+            if (cp < 0x80) tmp[tn++] = (char)cp;
+            else if (cp < 0x800) { tmp[tn++] = (char)(0xC0 | (cp >> 6)); tmp[tn++] = (char)(0x80 | (cp & 0x3F)); }
+            else if (cp < 0x10000) {
+                tmp[tn++] = (char)(0xE0 | (cp >> 12));
+                tmp[tn++] = (char)(0x80 | ((cp >> 6) & 0x3F));
+                tmp[tn++] = (char)(0x80 | (cp & 0x3F));
+            } else {
+                tmp[tn++] = (char)(0xF0 | (cp >> 18));
+                tmp[tn++] = (char)(0x80 | ((cp >> 12) & 0x3F));
+                tmp[tn++] = (char)(0x80 | ((cp >> 6) & 0x3F));
+                tmp[tn++] = (char)(0x80 | (cp & 0x3F));
+            }
+            if (bl + tn + 1 >= (int)sizeof(buf)) { cut = 1; q = save; break; }
+            memcpy(buf + bl, tmp, (size_t)tn);
+            bl += tn;
+            buf[bl] = 0;
+            if (text_w(buf, size) > max_w) { bl -= tn; buf[bl] = 0; q = save; cut = 1; break; }
+            last = q;
+        }
+        if (bl == 0) break;
+        if (cut && line == max_lines - 1) {
+            /* 末尾换成「…」，腾出三个像素宽 */
+            int ew = text_w("…", size);
+            while (bl > 0 && text_w(buf, size) + ew > max_w) {
+                bl--;
+                while (bl > 0 && ((unsigned char)buf[bl] & 0xC0) == 0x80) bl--;
+                buf[bl] = 0;
+            }
+            strncat(buf, "…", sizeof(buf) - strlen(buf) - 1);
+        }
+        text(x, y + line * line_h, size, color, buf);
+        p = last;
+        line++;
+        if (!cut) break;
+    }
+    return line;
 }
 
 /* ---------- 输出 ---------- */
