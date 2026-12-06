@@ -19,7 +19,11 @@ ROMFS       :=  romfs
 
 APP_TITLE   :=  BiliBili for Switch
 APP_AUTHOR  :=  Kratospan
-APP_VERSION :=  1.0.0
+APP_VERSION :=  1.1.1
+
+# 菜单图标：仓库根目录的 icon.jpg（nacptool 的 --icon 必须排在 outfile 之后）
+APP_ICON    :=  $(TOPDIR)/icon.jpg
+NACPFLAGS   +=  --icon=$(APP_ICON)
 
 #---------------------------------------------------------------------------------
 ARCH    :=  -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
