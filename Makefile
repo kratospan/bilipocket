@@ -10,16 +10,16 @@ TOPDIR ?= $(CURDIR)
 include $(DEVKITPRO)/libnx/switch_rules
 
 #---------------------------------------------------------------------------------
-TARGET      :=  switch-demo
+TARGET      :=  BiliPocket
 BUILD       :=  build
 SOURCES     :=  source
 DATA        :=  data
 INCLUDES    :=  include source
 ROMFS       :=  romfs
 
-APP_TITLE   :=  BiliBili for Switch
+APP_TITLE   :=  BiliPocket
 APP_AUTHOR  :=  Kratospan
-APP_VERSION :=  1.1.1
+APP_VERSION :=  1.2.0
 
 # 菜单图标：仓库根目录的 icon.jpg（nacptool 的 --icon 必须排在 outfile 之后）
 APP_ICON    :=  $(TOPDIR)/icon.jpg

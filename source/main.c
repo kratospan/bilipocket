@@ -432,7 +432,7 @@ static const char *clip_path(bool portrait)
         FILE *f = fopen(path, "rb");
         if (f) { fclose(f); return path; }
     }
-    snprintf(path, sizeof(path), "sdmc:/switch/switch-demo/videos/%s", name);
+    snprintf(path, sizeof(path), "sdmc:/switch/bilipocket/videos/%s", name);
     return path;
 }
 

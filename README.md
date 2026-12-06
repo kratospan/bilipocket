@@ -1,6 +1,6 @@
-# 哔哩哔哩 for Switch · 原生版（libnx + FFmpeg）
+# BiliPocket · 哔哩口袋（Switch 原生版，libnx + FFmpeg）
 
-**不是网页壳，也不是 WebApplet。** 界面用 C 自己在软件画布上一像素一像素画出来，视频用 FFmpeg 自己解码，声音走 `audout`。产物仍然是单个 `switch-demo.nro`。
+**不是网页壳，也不是 WebApplet。** 界面用 C 自己在软件画布上一像素一像素画出来，视频用 FFmpeg 自己解码，声音走 `audout`。产物仍然是单个 `BiliPocket.nro`。
 
 ## 现在能做什么
 
@@ -27,15 +27,15 @@
 
 ## 装机
 
-1. 把 `switch-demo.nro` 丢到 SD 卡 `sd:/switch/switch-demo/switch-demo.nro`。
+1. 把 `BiliPocket.nro` 丢到 SD 卡 `sd:/switch/bilipocket/BiliPocket.nro`。
 2. 启动器（hbmenu）里点开即可；建议按住 `R` 打开任意游戏进入 hbmenu（applet 模式内存更宽松）。
 3. 演示片源和字体已经打进 NRO 的 romfs（`romfs/font.bin`、`romfs/clipw.mp4`、`romfs/clipv.mp4`），**不用额外拷文件**。
 
 想换自己的片源，也可以放到 SD 卡上做兜底：
 
 ```
-sd:/switch/switch-demo/videos/clipw.mp4   # 横屏 16:9
-sd:/switch/switch-demo/videos/clipv.mp4   # 竖屏 9:16
+sd:/switch/bilipocket/videos/clipw.mp4   # 横屏 16:9
+sd:/switch/bilipocket/videos/clipv.mp4   # 竖屏 9:16
 ```
 
 romfs 里的找不到时会自动落到这两个路径。
@@ -66,7 +66,7 @@ python3 tools/gen_font.py
 git add -A && git commit -m "原生版" && git push
 ```
 
-Actions 里跑 `make`，容器 `devkitpro/devkita64:latest`，先 `dkp-pacman -S switch-ffmpeg` 装解码库，产物 `switch-demo.nro`。推 tag（`v1.1.0`）会自动建 Release 挂上 NRO。
+Actions 里跑 `make`，容器 `devkitpro/devkita64:latest`，先 `dkp-pacman -S switch-ffmpeg` 装解码库，产物 `BiliPocket.nro`。推 tag（`v1.2.0`）会自动建 Release 挂上 NRO。
 
 本地编译（装了 devkitPro 的话）：
 

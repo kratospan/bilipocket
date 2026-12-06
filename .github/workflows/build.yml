@@ -39,7 +39,7 @@ jobs:
       - name: Show output
         if: always()
         run: |
-          ls -lh switch-demo.nro 2>&1 || true
+          ls -lh BiliPocket.nro 2>&1 || true
           tail -40 build.log 2>&1 || true
 
       - name: Publish build log
@@ -62,8 +62,8 @@ jobs:
       - name: Upload nro artifact
         uses: actions/upload-artifact@v4
         with:
-          name: switch-demo-nro
-          path: switch-demo.nro
+          name: bilipocket-nro
+          path: BiliPocket.nro
           if-no-files-found: error
 
   release:
@@ -75,7 +75,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: switch-demo-nro
+          name: bilipocket-nro
       - uses: softprops/action-gh-release@v2
         with:
-          files: switch-demo.nro
+          files: BiliPocket.nro
