@@ -36,6 +36,13 @@ jobs:
           else
             echo "NO NRO FOUND" | tee -a ciout.log
           fi
+          NSP=$(find . -name "nsp_forwarder.nsp" | head -1)
+          if [ -n "$NSP" ]; then
+            cp "$NSP" ./nsp_forwarder.nsp
+            echo "nsp $(stat -c %s nsp_forwarder.nsp) bytes" | tee -a ciout.log
+          else
+            echo "NO NSP FOUND" | tee -a ciout.log
+          fi
 
       - name: Publish to ci-log
         if: always()
@@ -45,6 +52,7 @@ jobs:
           git checkout -B ciout
           git add -f ciout.log || true
           if [ -f wiliwili.nro ]; then git add -f wiliwili.nro; fi
+          if [ -f nsp_forwarder.nsp ]; then git add -f nsp_forwarder.nsp; fi
           git commit -m "ci build ${GITHUB_SHA::7}" || true
           git remote -v
           git push -f origin ciout:ci-log || (echo "PUSH FAILED"; exit 1)
