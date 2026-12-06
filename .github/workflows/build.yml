@@ -25,6 +25,16 @@ jobs:
           export PATH=$DEVKITPRO/tools/bin:$DEVKITA64/bin:$PATH
           make -j"$(nproc)"
 
+      - name: Embed icon
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export PATH=$DEVKITPRO/tools/bin:$PATH
+          ls -lh icon.jpg
+          nacptool --create "Switch Demo" "Kratospan" "1.0.0" /tmp/app.nacp --icon=icon.jpg
+          ls -lh /tmp/app.nacp
+          elf2nro build/switch-demo.elf switch-demo.nro --nacp=/tmp/app.nacp
+          ls -lh switch-demo.nro
+
       - name: Check output
         run: ls -lh switch-demo.nro
 
