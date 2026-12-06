@@ -13,6 +13,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     container:
       image: devkitpro/devkita64:latest
     steps:
@@ -37,6 +39,40 @@ jobs:
 
       - name: Check output
         run: ls -lh switch-demo.nro
+
+      - name: Diagnostics
+        if: always()
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export PATH=$DEVKITPRO/tools/bin:$PATH
+          {
+            echo "== which =="
+            which nacptool elf2nro
+            echo "== build dir =="
+            ls -lR build | head -40
+            echo "== nacptool help =="
+            nacptool 2>&1 | head -30
+            echo "== nacptool run =="
+            nacptool --create "Switch Demo" "Kratospan" "1.0.0" /tmp/app.nacp --icon=icon.jpg 2>&1
+            echo "rc=$?"
+            echo "== nacp files =="
+            ls -l /tmp/app.nacp switch-demo.nacp build/*.nacp 2>&1
+            echo "== elf2nro run =="
+            elf2nro build/switch-demo.elf /tmp/t.nro --nacp=/tmp/app.nacp 2>&1
+            echo "rc=$?"
+            echo "== sizes =="
+            ls -l /tmp/t.nro switch-demo.nro 2>&1
+          } > diag.txt 2>&1 || true
+          cat diag.txt
+
+      - name: Publish diagnostics
+        if: always()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: diag
+          name: diag
+          body: build diagnostics
+          files: diag.txt
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
