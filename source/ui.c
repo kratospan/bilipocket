@@ -827,6 +827,8 @@ static void port_topbar(const UiState *st)
     }
 
     /* 左：50×50 圆角 16 粉方块 + 白色播放三角（M9 6.3 v11.4 l9.4 -5.7z） */
+    fill_round(19, 24, 56, 56, 19, RGBA(0xFB, 0x72, 0x99, 0x1C));
+    fill_round(21, 25, 52, 52, 17, RGBA(0xFB, 0x72, 0x99, 0x2A));
     fill_round(22, 25, 50, 50, 16, RGBA(0xFB, 0x72, 0x99, 0xFF));
     fill_round(23, 26, 48, 22, 14, RGBA(0xFF, 0x93, 0xB4, 0x50));
     ic_tri(22 + 10, 25 + 10, 30.0f / 24.0f, RGBA(0xFF, 0xFF, 0xFF, 0xFF));
@@ -868,15 +870,15 @@ static void port_tabs(const UiState *st)
         bool on = (i == st->nav);
         u32 col = on ? PINK : TX3;
         int iy = y0 + 10;                    /* padding-top:10 */
-        float sc = 36.0f / 24.0f;
-        int ox = cx - 18;
+        float sc = 38.0f / 24.0f;
+        int ox = cx - 19;
         if (i == 0)      ic_home(ox, iy, sc, col);
         else if (i == 1) ic_grid(ox, iy, sc, col);
         else if (i == 2) ic_dyn(ox, iy, sc, col);
         else if (i == 3) ic_fav(ox, iy, sc, col);
         else             ic_me(ox, iy, sc, col);
-        if (on) tbc(cx, iy + 36 + 5 + 10, 19, col, NAV_TXT[i]);
-        else    tvc(cx, iy + 36 + 5 + 10, 19, col, NAV_TXT[i]);
+        if (on) tbc(cx, iy + 38 + 5 + 10, 19, col, NAV_TXT[i]);
+        else    tvc(cx, iy + 38 + 5 + 10, 19, col, NAV_TXT[i]);
     }
 }
 
@@ -1059,7 +1061,7 @@ static void port_me(const UiState *st)
 
     int ly = y + 320;
     const char *mn[5] = { "历史记录", "稍后再看", "我的投稿", "设置", "关于本机" };
-    const char *ms[5] = { "今天看过 12 条", "37 个视频", "6 个视频", "外观 · 播放 · 系统", "BiliPocket 1.5.2" };
+    const char *ms[5] = { "今天看过 12 条", "37 个视频", "6 个视频", "外观 · 播放 · 系统", "BiliPocket 1.5.3" };
     fill_round(x, ly, w, 5 * 132, 36, C_CARD);
     stroke_round(x, ly, w, 5 * 132, 36, 1, RGBA(0xFF, 0xFF, 0xFF, 0x12));
     for (int i = 0; i < 5; i++) {
