@@ -20,6 +20,7 @@ extern Player g_pl;
 extern char g_pl_err[];     /* 最近一次失败的说明，成功时为空串 */
 
 bool player_open(const char *path, int dx, int dy, int dw, int dh);
+bool player_relayout(int dx, int dy, int dw, int dh); /* 已打开后改显示矩形（重算缩放） */
 void player_step(void);
 void player_close(void);
 void player_toggle(void);

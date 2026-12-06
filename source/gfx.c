@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 Canvas g_cv = {NULL, 0, 0, 0};
 
@@ -80,106 +81,172 @@ void fill_rect_a(int x, int y, int w, int h, u32 c, int alpha)
     }
 }
 
+/* ---------- 抗锯齿：按覆盖率混合，边缘才不会有台阶 ---------- */
+
+static inline int cov(double d)      /* d 为有符号距离（像素），>0 在形状外 */
+{
+    double a = 0.5 - d;
+    if (a <= 0.0) return 0;
+    if (a >= 1.0) return 255;
+    return (int)(a * 255.0 + 0.5);
+}
+
+static inline void blend_cov(int x, int y, u32 c, int cv)
+{
+    if (cv <= 0) return;
+    int sa = (int)((c >> 24) & 0xFF);
+    int a = sa * cv / 255;
+    if (a <= 0) return;
+    blend(x, y, c, a);
+}
+
 void fill_round(int x, int y, int w, int h, int r, u32 c)
 {
+    if (w <= 0 || h <= 0) return;
     if (r * 2 > w) r = w / 2;
     if (r * 2 > h) r = h / 2;
     if (r <= 0) { fill_rect(x, y, w, h, c); return; }
-    fill_rect(x + r, y, w - 2 * r, h, c);
-    fill_rect(x, y + r, r, h - 2 * r, c);
-    fill_rect(x + w - r, y + r, r, h - 2 * r, c);
-    /* 四角 */
-    for (int dy = 0; dy < r; dy++) {
-        for (int dx = 0; dx < r; dx++) {
-            int ddx = r - dx - 1, ddy = r - dy - 1;
-            if (ddx * ddx + ddy * ddy <= r * r) {
-                pix(x + dx, y + dy, c);
-                pix(x + w - 1 - dx, y + dy, c);
-                pix(x + dx, y + h - 1 - dy, c);
-                pix(x + w - 1 - dx, y + h - 1 - dy, c);
-            }
+
+    double cx = x + w / 2.0, cy = y + h / 2.0;
+    double bx = w / 2.0 - r, by = h / 2.0 - r;
+    double ri = (r > 1) ? r - 1.0 : 0.0;
+    double ro = r + 1.0;
+
+    for (int py = y; py < y + h; py++) {
+        double dy = fabs(py + 0.5 - cy) - by;
+        double ay = dy > 0 ? dy : 0.0;
+        for (int px = x; px < x + w; px++) {
+            double dx = fabs(px + 0.5 - cx) - bx;
+            if (dx <= 0 && dy <= 0) { blend_cov(px, py, c, 255); continue; }
+            double ax = dx > 0 ? dx : 0.0;
+            double d2 = ax * ax + ay * ay;
+            if (d2 >= ro * ro) continue;
+            if (d2 <= ri * ri) { blend_cov(px, py, c, 255); continue; }
+            blend_cov(px, py, c, cov(sqrt(d2) - r));
         }
     }
 }
 
-static int inside_round(int px, int py, int x, int y, int w, int h, int r)
-{
-    if (px < x || py < y || px >= x + w || py >= y + h) return 0;
-    if (r <= 0) return 1;
-    int cx, cy;
-    if (px < x + r) cx = x + r; else if (px >= x + w - r) cx = x + w - r - 1; else return 1;
-    if (py < y + r) cy = y + r; else if (py >= y + h - r) cy = y + h - r - 1; else return 1;
-    int dx = px - cx, dy = py - cy;
-    return dx * dx + dy * dy <= r * r;
-}
-
 void stroke_round(int x, int y, int w, int h, int r, int t, u32 c)
 {
+    if (w <= 0 || h <= 0) return;
     if (t < 1) t = 1;
-    int r2 = r > 0 ? r : 0;
-    int ir = r2 - t; if (ir < 0) ir = 0;
-    for (int yy = y; yy < y + h; yy++) {
-        for (int xx = x; xx < x + w; xx++) {
-            if (inside_round(xx, yy, x, y, w, h, r2) &&
-                !inside_round(xx, yy, x + t, y + t, w - 2 * t, h - 2 * t, ir))
-                pix(xx, yy, c);
+    if (r * 2 > w) r = w / 2;
+    if (r * 2 > h) r = h / 2;
+    if (r < 0) r = 0;
+
+    double cx = x + w / 2.0, cy = y + h / 2.0;
+    double bx = w / 2.0 - r, by = h / 2.0 - r;
+    double ro = r + 1.0;
+
+    for (int py = y - 1; py <= y + h; py++) {
+        double dy = fabs(py + 0.5 - cy) - by;
+        double ay = dy > 0 ? dy : 0.0;
+        for (int px = x - 1; px <= x + w; px++) {
+            double dx = fabs(px + 0.5 - cx) - bx;
+            double ax = dx > 0 ? dx : 0.0;
+            double d2 = ax * ax + ay * ay;
+            double d = (d2 > 0) ? sqrt(d2) - r : -r;
+            if (d > ro || d < -(double)t - 1.0) continue;
+            int a_out = cov(d);
+            int a_in = cov(d + t);
+            blend_cov(px, py, c, a_out - a_in);
         }
     }
 }
 
 void fill_circle(int cx, int cy, int r, u32 c)
 {
-    for (int dy = -r; dy <= r; dy++) {
-        int dyy = dy * dy;
-        int dx = 0;
-        while ((dx + 1) * (dx + 1) + dyy <= r * r) dx++;
-        for (int xx = cx - dx; xx <= cx + dx; xx++) pix(xx, cy + dy, c);
+    if (r <= 0) return;
+    double ri = (r > 1) ? r - 1.0 : 0.0, ro = r + 1.0;
+    for (int py = cy - r - 1; py <= cy + r + 1; py++) {
+        double dy = py + 0.5 - cy;
+        for (int px = cx - r - 1; px <= cx + r + 1; px++) {
+            double dx = px + 0.5 - cx;
+            double d2 = dx * dx + dy * dy;
+            if (d2 >= ro * ro) continue;
+            if (d2 <= ri * ri) { blend_cov(px, py, c, 255); continue; }
+            blend_cov(px, py, c, cov(sqrt(d2) - r));
+        }
     }
 }
 
 void stroke_circle(int cx, int cy, int r, int t, u32 c)
 {
-    int ri = r - t; if (ri < 0) ri = 0;
-    for (int dy = -r; dy <= r; dy++) {
-        for (int dx = -r; dx <= r; dx++) {
-            int d2 = dx * dx + dy * dy;
-            if (d2 <= r * r && d2 >= ri * ri) pix(cx + dx, cy + dy, c);
+    if (r <= 0) return;
+    if (t < 1) t = 1;
+    double half = t / 2.0;
+    double ro = r + half + 1.0;
+    for (int py = cy - (int)ro; py <= cy + (int)ro; py++) {
+        double dy = py + 0.5 - cy;
+        for (int px = cx - (int)ro; px <= cx + (int)ro; px++) {
+            double dx = px + 0.5 - cx;
+            double d2 = dx * dx + dy * dy;
+            if (d2 > ro * ro) continue;
+            double d = sqrt(d2) - r;
+            double ad = d < 0 ? -d : d;
+            if (ad > half + 1.0) continue;
+            blend_cov(px, py, c, cov(ad - half));
         }
     }
 }
 
-void put_px(int x, int y, u32 c) { put(x, y, c); }
+void put_px(int x, int y, u32 c) { pix(x, y, c); }
 
+/* 三角形：像素内 3×3 采样，取命中比例当覆盖率 */
 void fill_tri(int x1, int y1, int x2, int y2, int x3, int y3, u32 c)
 {
     int minx = x1 < x2 ? (x1 < x3 ? x1 : x3) : (x2 < x3 ? x2 : x3);
     int maxx = x1 > x2 ? (x1 > x3 ? x1 : x3) : (x2 > x3 ? x2 : x3);
     int miny = y1 < y2 ? (y1 < y3 ? y1 : y3) : (y2 < y3 ? y2 : y3);
     int maxy = y1 > y2 ? (y1 > y3 ? y1 : y3) : (y2 > y3 ? y2 : y3);
-    for (int y = miny; y <= maxy; y++) {
-        for (int x = minx; x <= maxx; x++) {
-            long d1 = (long)(x - x2) * (y1 - y2) - (long)(x1 - x2) * (y - y2);
-            long d2 = (long)(x - x3) * (y2 - y3) - (long)(x2 - x3) * (y - y3);
-            long d3 = (long)(x - x1) * (y3 - y1) - (long)(x3 - x1) * (y - y1);
-            int neg = (d1 < 0) || (d2 < 0) || (d3 < 0);
-            int pos = (d1 > 0) || (d2 > 0) || (d3 > 0);
-            if (!(neg && pos)) pix(x, y, c);
+    if (minx < 0) minx = 0;
+    if (miny < 0) miny = 0;
+    if (maxx > g_cv.w - 1) maxx = g_cv.w - 1;
+    if (maxy > g_cv.h - 1) maxy = g_cv.h - 1;
+
+    double ax = x1, ay = y1, bx = x2, by = y2, cx3 = x3, cy3 = y3;
+    double area = (bx - ax) * (cy3 - ay) - (by - ay) * (cx3 - ax);
+    if (area == 0.0) return;
+
+    for (int py = miny; py <= maxy; py++) {
+        for (int px = minx; px <= maxx; px++) {
+            int hit = 0;
+            for (int sy = 0; sy < 3; sy++) {
+                for (int sx = 0; sx < 3; sx++) {
+                    double tx = px + (sx + 0.5) / 3.0;
+                    double ty = py + (sy + 0.5) / 3.0;
+                    double w1 = ((bx - ax) * (ty - ay) - (by - ay) * (tx - ax)) / area;
+                    double w2 = ((tx - ax) * (cy3 - ay) - (ty - ay) * (cx3 - ax)) / area;
+                    if (w1 >= 0 && w2 >= 0 && w1 + w2 <= 1) hit++;
+                }
+            }
+            if (hit) blend_cov(px, py, c, hit * 255 / 9);
         }
     }
 }
 
+/* 圆角外的四角涂成底色（同样按覆盖率，不然圆角边会发毛） */
 void round_mask(int x, int y, int w, int h, int r, u32 bg)
 {
-    if (r <= 0) return;
-    for (int dy = 0; dy < r; dy++) {
-        for (int dx = 0; dx < r; dx++) {
-            int ddx = r - dx - 1, ddy = r - dy - 1;
-            if (ddx * ddx + ddy * ddy > r * r) {
-                put(x + dx, y + dy, bg);
-                put(x + w - 1 - dx, y + dy, bg);
-                put(x + dx, y + h - 1 - dy, bg);
-                put(x + w - 1 - dx, y + h - 1 - dy, bg);
-            }
+    if (r <= 0 || w <= 0 || h <= 0) return;
+    if (r * 2 > w) r = w / 2;
+    if (r * 2 > h) r = h / 2;
+    double cx = x + w / 2.0, cy = y + h / 2.0;
+    double bx = w / 2.0 - r, by = h / 2.0 - r;
+    double ro = r + 1.0;
+    for (int py = y; py < y + h; py++) {
+        if (py + 0.5 > cy - by && py + 0.5 < cy + by) continue;   /* 中间整行不受影响 */
+        double dy = fabs(py + 0.5 - cy) - by;
+        double ay = dy > 0 ? dy : 0.0;
+        for (int px = x; px < x + w; px++) {
+            double dx = fabs(px + 0.5 - cx) - bx;
+            if (dx <= 0 && dy <= 0) continue;
+            double ax = dx > 0 ? dx : 0.0;
+            double d2 = ax * ax + ay * ay;
+            if (d2 >= ro * ro) continue;
+            int a = cov(sqrt(d2) - r);
+            if (a < 255) blend_cov(px, py, bg, 255 - a);
         }
     }
 }
@@ -547,6 +614,30 @@ bool font_load(const char *atlas_path)
     if (s_ttf_ok) return true;
     if (atlas_ok) { snprintf(s_font_msg, sizeof(s_font_msg), "atlas"); return true; }
     return false;
+}
+
+/* 预览/调试专用：指定一个 ttf 强制当字体用（发布版不用） */
+bool font_try_file(const char *path)
+{
+    if (s_ttf_ok) return true;
+    FILE *f = fopen(path, "rb");
+    if (!f) return false;
+    fseek(f, 0, SEEK_END);
+    long n = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    unsigned char *buf = (n > 0) ? (unsigned char *)malloc((size_t)n) : NULL;
+    if (buf && fread(buf, 1, (size_t)n, f) != (size_t)n) { free(buf); buf = NULL; }
+    fclose(f);
+    if (!buf) return false;
+    int idx = face_pick(buf);
+    if (idx < 0) { free(buf); return false; }
+    gc_wipe();
+    s_face_data = buf;
+    s_face_len = (int)n;
+    s_fi_ok = true;
+    s_ttf_ok = true;
+    snprintf(s_font_msg, sizeof(s_font_msg), "file");
+    return true;
 }
 
 const char *font_status(void)

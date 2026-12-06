@@ -16,6 +16,7 @@ char g_pl_err[160] = "";
 /* ui.c / main.c 会引用的玩家接口，这里给最简实现 */
 bool player_open(const char *p, int dx, int dy, int dw, int dh)
 { (void)p;(void)dx;(void)dy;(void)dw;(void)dh; return false; }
+bool player_relayout(int dx,int dy,int dw,int dh){(void)dx;(void)dy;(void)dw;(void)dh;return false;}
 void player_step(void) {}
 void player_close(void) {}
 void player_toggle(void) {}
@@ -74,6 +75,7 @@ int main(int argc, char **argv)
 {
     const char *dir = argc > 1 ? argv[1] : "/tmp/prev";
     if (!font_load("romfs/font.bin")) { printf("font fail\n"); return 1; }
+    font_try_file("/tmp/prev/cn.ttf");
     printf("font: %s\n", font_status());
 
     memset(&g_pl, 0, sizeof(g_pl));

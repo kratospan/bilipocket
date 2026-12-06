@@ -377,6 +377,23 @@ bool player_open(const char *path, int dx, int dy, int dw, int dh)
     return true;
 }
 
+bool player_relayout(int dx, int dy, int dw, int dh)
+{
+    if (!g_pl.open || !s_vctx || dw <= 0 || dh <= 0) return false;
+    if (dw == g_pl.dw && dh == g_pl.dh) { g_pl.dx = dx; g_pl.dy = dy; return true; }
+    if (s_sws) { sws_freeContext(s_sws); s_sws = NULL; }
+    if (s_rgba) { av_free(s_rgba); s_rgba = NULL; }
+    s_sws = sws_getContext(s_vctx->width, s_vctx->height, s_vctx->pix_fmt,
+                           dw, dh, AV_PIX_FMT_RGBA, SWS_FAST_BILINEAR, NULL, NULL, NULL);
+    if (!s_sws) { snprintf(g_pl_err, sizeof(g_pl_err), "重新缩放失败"); return false; }
+    s_rgba_ls = dw * 4;
+    s_rgba = (uint8_t *)av_malloc((size_t)s_rgba_ls * (size_t)dh);
+    if (!s_rgba) { snprintf(g_pl_err, sizeof(g_pl_err), "重新分配帧缓冲失败"); return false; }
+    s_have_frame = false;
+    g_pl.dx = dx; g_pl.dy = dy; g_pl.dw = dw; g_pl.dh = dh;
+    return true;
+}
+
 void player_close(void)
 {
     if (!g_pl.open) return;

@@ -9,12 +9,12 @@
 
 /* 颜色：0xAABBGGRR（framebuffer RGBA8 小端） */
 #define RGBA(r, g, b, a) ((u32)(r) | ((u32)(g) << 8) | ((u32)(b) << 16) | ((u32)(a) << 24))
-#define C_BG       RGBA(0x0B, 0x0B, 0x10, 0xFF)
-#define C_CARD     RGBA(0x17, 0x17, 0x1E, 0xFF)
-#define C_CARD2    RGBA(0x22, 0x22, 0x2B, 0xFF)
+#define C_BG       RGBA(0x0B, 0x0C, 0x0E, 0xFF)
+#define C_CARD     RGBA(0x17, 0x18, 0x1B, 0xFF)
+#define C_CARD2    RGBA(0x22, 0x24, 0x2A, 0xFF)
 #define C_LINE     RGBA(0xFF, 0xFF, 0xFF, 0x14)
-#define C_TX       RGBA(0xF2, 0xF2, 0xF5, 0xFF)
-#define C_TX2      RGBA(0x9A, 0x9A, 0xA6, 0xFF)
+#define C_TX       RGBA(0xF5, 0xF5, 0xF7, 0xFF)
+#define C_TX2      RGBA(0x9A, 0xA0, 0xA6, 0xFF)
 #define C_PINK     RGBA(0xFB, 0x72, 0x99, 0xFF)
 #define C_BLACK    RGBA(0, 0, 0, 0xFF)
 
@@ -38,6 +38,7 @@ void round_mask(int x, int y, int w, int h, int r, u32 bg); /* 把圆角外的�
 /* 字体 */
 bool font_load(const char *atlas_path); /* 优先系统共享字体，其次该点阵图集 */
 const char *font_status(void);          /* sys0.. / file / atlas / none */
+bool font_try_file(const char *path);   /* 调试：指定 ttf 当字体（发布不用） */
 int  text_w(const char *s, int size);
 int  text_h(int size);
 void text(int x, int y, int size, u32 color, const char *s);          /* utf8 */

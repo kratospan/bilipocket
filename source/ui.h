@@ -27,6 +27,9 @@ typedef struct {
     bool  debug;     /* 调试面板 */
     bool  logged;
     int   touch_x, touch_y, touch_n;  /* 调试用：最近一次触摸 */
+    int   feed_dy;   /* 竖屏推荐流：当前条相对顶部的拖拽位移（负=已向上拖出） */
+    int   sy;        /* 当前列表页滚动偏移 */
+    int   sy_max;    /* 由 ui_draw 回填的滚动上限 */
 } UiState;
 
 /* 命中结果 */
@@ -47,7 +50,7 @@ typedef struct {
     int y;             /* 控制条基线 */
 } UiBar;
 
-void  ui_draw(const UiState *st);
+void  ui_draw(UiState *st);
 UiHit ui_hit(const UiState *st, int x, int y);
 void  ui_bar(const UiState *st, UiBar *b);
 /* 屏幕物理坐标 → 画布坐标（竖屏要转回来） */
