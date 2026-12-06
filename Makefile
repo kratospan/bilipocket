@@ -99,7 +99,7 @@ $(OUTPUT).elf : $(OFILES)
 
 $(OUTPUT).nacp:
 	@echo building nacp ...
-	@nacptool --create "$(APP_TITLE)" "$(APP_AUTHOR)" "$(APP_VERSION)" $@
+	@nacptool --create "$(APP_TITLE)" "$(APP_AUTHOR)" "$(APP_VERSION)" $@ --icon=$(CURDIR)/icon.jpg
 
 -include $(DEPENDS)
 
