@@ -31,11 +31,12 @@ jobs:
         run: |
           export DEVKITPRO=/opt/devkitpro
           export PATH=$DEVKITPRO/tools/bin:$PATH
-          ls -lh icon.jpg
-          nacptool --create "Switch Demo" "Kratospan" "1.0.0" /tmp/app.nacp --icon=icon.jpg
-          ls -lh /tmp/app.nacp
-          elf2nro build/switch-demo.elf switch-demo.nro --nacp=/tmp/app.nacp
-          ls -lh switch-demo.nro
+          nacptool --create "Switch Demo" "Kratospan" "1.0.0" --icon=icon.jpg /tmp/app.nacp
+          ls -l /tmp/app.nacp
+          ELF=$(find . -name "*.elf" | head -1)
+          echo "elf=$ELF"
+          elf2nro "$ELF" switch-demo.nro --nacp=/tmp/app.nacp
+          ls -l switch-demo.nro
 
       - name: Check output
         run: ls -lh switch-demo.nro
@@ -46,22 +47,18 @@ jobs:
           export DEVKITPRO=/opt/devkitpro
           export PATH=$DEVKITPRO/tools/bin:$PATH
           {
-            echo "== which =="
-            which nacptool elf2nro
-            echo "== build dir =="
-            ls -lR build | head -40
-            echo "== nacptool help =="
-            nacptool 2>&1 | head -30
-            echo "== nacptool run =="
-            nacptool --create "Switch Demo" "Kratospan" "1.0.0" /tmp/app.nacp --icon=icon.jpg 2>&1
-            echo "rc=$?"
-            echo "== nacp files =="
-            ls -l /tmp/app.nacp switch-demo.nacp build/*.nacp 2>&1
-            echo "== elf2nro run =="
-            elf2nro build/switch-demo.elf /tmp/t.nro --nacp=/tmp/app.nacp 2>&1
-            echo "rc=$?"
-            echo "== sizes =="
-            ls -l /tmp/t.nro switch-demo.nro 2>&1
+            echo "== help full =="
+            nacptool 2>&1
+            echo "== variant A: icon before outfile =="
+            nacptool --create "X" "Y" "1.0" --icon=icon.jpg /tmp/a.nacp 2>&1; echo "rc=$?"
+            ls -l /tmp/a.nacp 2>&1
+            echo "== variant B: icon after outfile =="
+            nacptool --create "X" "Y" "1.0" /tmp/b.nacp --icon=icon.jpg 2>&1; echo "rc=$?"
+            ls -l /tmp/b.nacp 2>&1
+            echo "== elf files =="
+            find . -name "*.elf" -exec ls -l {} \;
+            echo "== icon jpeg info =="
+            ls -l icon.jpg
           } > diag.txt 2>&1 || true
           cat diag.txt
 
