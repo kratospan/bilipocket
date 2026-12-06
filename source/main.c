@@ -212,7 +212,7 @@ static void open_video(int idx)
     s_load_state = LOAD_RUN;
     /* libnx 4.x：threadCreate 只建对象，要再 threadStart 才真正跑 */
     if (R_FAILED(threadCreate(&s_th, load_worker, (void *)(intptr_t)idx,
-                              NULL, 0x100000, 0x2C, -2, false)) ||
+                              NULL, 0x100000, 0x2C, -2)) ||
         R_FAILED(threadStart(&s_th))) {
         load_fail("线程创建失败");
         return;
