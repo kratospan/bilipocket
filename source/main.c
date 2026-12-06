@@ -1,203 +1,556 @@
 /*
- * Switch Demo —— libnx 原生 homebrew 小 demo
+ * 哔哩哔哩 for Switch —— 原生 UI 原型（libnx + FFmpeg）
+ * ------------------------------------------------------------------
+ * 纯原生：不加载网页、不跑 HTML。像素自己画，视频自己解。
  *
- * 功能：
- *   - 1280x720 帧缓冲全屏绘制（无 SDL、无引擎，纯 libnx）
- *   - 一个会弹跳的霓虹方块，带拖尾
- *   - 右下角四个按钮指示灯，实时显示 A / B / X / Y 状态
- *   - 摇杆可以推方块
+ * 横屏 1280×720：左侧图标栏 + 顶栏 + 4×3 宫格，A 进播放详情
+ * 竖屏 720×1280：整块顺时针旋转 90° 铺满屏幕，视频号式 + 底部操作栏
  *
- * 按键：
- *   摇杆 / 十字键   推方块
- *   A               加速（速度 x1.2）
- *   B               减速（速度 x0.8）
- *   X               复位
- *   Y               反转方向
- *   +               退出
- *
- * 编译：devkitPro + libnx，make 出 switch-demo.nro
+ * 按键
+ *   十字 / 左摇杆  移动焦点（竖屏是上下切流）
+ *   A             进入 / 播放暂停
+ *   B             返回
+ *   X             横竖屏切换
+ *   L / R         快退 / 快进 10 秒（播放页）
+ *   上 / 下       音量 +/-（播放页）
+ *   +             退出程序
  */
 
 #include <switch.h>
-#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 
-#define SCREEN_W 1280
-#define SCREEN_H 720
+#include "gfx.h"
+#include "player.h"
 
-#define RGBA8(r, g, b, a) ((u32)(r) | ((u32)(g) << 8) | ((u32)(b) << 16) | ((u32)(a) << 24))
+#define SCR_W 1280
+#define SCR_H 720
+#define PW    720
+#define PH    1280
 
-typedef struct {
-    float x, y;
-    float vx, vy;
-} Ball;
+/* ---------------- 固定文案数据 ---------------- */
 
-static void fill_rect(u8 *base, u32 stride, int x, int y, int w, int h, u32 color)
+#define ITEM_COUNT 12
+
+static const char *TITLES[ITEM_COUNT] = {
+    "把 Switch 的散热改到极限，风扇换成笔记本的",
+    "竖屏片源 · 9:16 演示样例",
+    "横屏片源 · 16:9 演示样例",
+    "掌机续航翻倍？这块电池我换了三次",
+    "拆了十二台机子，聊聊摇杆漂移的真相",
+    "两千块的掌机能不能跑 3A，我试了",
+    "霍尔摇杆改装，全程手把手",
+    "从零做一个 Switch 主题的桌面摆件",
+    "地铁通勤党必看，掌机收纳包横评",
+    "我用一个月把老掌机救回来了",
+    "掌机屏幕素质对比，肉眼能看出来吗",
+    "折腾党的自我修养：从拆机到封箱",
+};
+
+static const char *UPS[ITEM_COUNT] = {
+    "硬核老张", "演示片源", "演示片源", "拆机阿伟", "手柄研究所",
+    "掌机日记", "焊台老李", "手工小满", "通勤党", "修机铺",
+    "屏幕研究室", "折腾日记",
+};
+
+static const char *METAS[ITEM_COUNT] = {
+    "128.4 万播放 · 1.2 万弹幕 · 昨天 21:30",
+    "9.9 万播放 · 862 弹幕 · 3 天前",
+    "18.2 万播放 · 1100 弹幕 · 5 天前",
+    "64.7 万播放 · 5600 弹幕 · 昨天 12:04",
+    "31.5 万播放 · 2300 弹幕 · 2 天前",
+    "93.1 万播放 · 8400 弹幕 · 4 天前",
+    "27.8 万播放 · 1900 弹幕 · 昨天 19:11",
+    "12.6 万播放 · 903 弹幕 · 6 天前",
+    "43.2 万播放 · 3100 弹幕 · 3 天前",
+    "8.4 万播放 · 512 弹幕 · 1 周前",
+    "22.9 万播放 · 1400 弹幕 · 2 天前",
+    "15.3 万播放 · 1100 弹幕 · 5 天前",
+};
+
+static const char *DURS[ITEM_COUNT] = {
+    "12:48", "00:08", "00:08", "08:21", "15:02", "21:36",
+    "10:12", "06:45", "13:58", "09:04", "11:33", "07:20",
+};
+
+static const u32 COVER_TOP[ITEM_COUNT] = {
+    RGBA(0x2A, 0x1F, 0x4A, 0xFF), RGBA(0x10, 0x2A, 0x2E, 0xFF), RGBA(0x2C, 0x14, 0x22, 0xFF),
+    RGBA(0x1A, 0x22, 0x3C, 0xFF), RGBA(0x2E, 0x24, 0x12, 0xFF), RGBA(0x14, 0x2A, 0x1E, 0xFF),
+    RGBA(0x26, 0x18, 0x30, 0xFF), RGBA(0x10, 0x20, 0x30, 0xFF), RGBA(0x30, 0x1A, 0x1A, 0xFF),
+    RGBA(0x18, 0x1A, 0x2C, 0xFF), RGBA(0x22, 0x1C, 0x10, 0xFF), RGBA(0x1C, 0x24, 0x18, 0xFF),
+};
+static const u32 COVER_BOT[ITEM_COUNT] = {
+    RGBA(0x0B, 0x0B, 0x10, 0xFF), RGBA(0x06, 0x14, 0x18, 0xFF), RGBA(0x16, 0x08, 0x12, 0xFF),
+    RGBA(0x08, 0x0E, 0x1E, 0xFF), RGBA(0x18, 0x12, 0x06, 0xFF), RGBA(0x06, 0x16, 0x10, 0xFF),
+    RGBA(0x14, 0x0A, 0x1A, 0xFF), RGBA(0x06, 0x10, 0x18, 0xFF), RGBA(0x1A, 0x0C, 0x0C, 0xFF),
+    RGBA(0x0A, 0x0C, 0x18, 0xFF), RGBA(0x12, 0x0E, 0x06, 0xFF), RGBA(0x0E, 0x12, 0x0A, 0xFF),
+};
+
+/* ---------------- 状态 ---------------- */
+
+typedef enum { MODE_LAND, MODE_PORT } Mode;
+typedef enum { PAGE_HOME, PAGE_PLAY } Page;
+
+static Mode g_mode = MODE_LAND;
+static Page g_page = PAGE_HOME;
+static int  g_focus = 0;
+static int  g_feed = 0;
+static bool g_show_ctl = true;
+static u64  g_ctl_ms = 0;
+static bool g_romfs = false;
+
+static Framebuffer g_fb;
+static PadState g_pad;
+
+static u64 now_ms(void)
 {
-    if (x < 0) { w += x; x = 0; }
-    if (y < 0) { h += y; y = 0; }
-    if (x + w > SCREEN_W) w = SCREEN_W - x;
-    if (y + h > SCREEN_H) h = SCREEN_H - y;
-    if (w <= 0 || h <= 0) return;
+    return armTicksToNs(svcGetSystemTick()) / 1000000ULL;
+}
 
-    for (int yy = y; yy < y + h; yy++) {
-        u32 *row = (u32 *)(base + (u32)yy * stride);
-        for (int xx = x; xx < x + w; xx++) {
-            row[xx] = color;
+/* ---------------- 图标 ---------------- */
+
+static void icon_home(int cx, int cy, int s, u32 c)
+{
+    int half = s / 2;
+    for (int i = 0; i < half; i++) {
+        int w = (i + 1) * s / half;
+        fill_rect(cx - w / 2, cy - half + i, w, 1, c);
+    }
+    fill_round(cx - s / 3, cy - 2, s / 3 * 2, s / 2, 3, c);
+}
+
+static void icon_grid(int cx, int cy, int s, u32 c)
+{
+    int gap = s / 8;
+    int w = (s - gap) / 2;
+    int x0 = cx - s / 2, y0 = cy - s / 2;
+    fill_round(x0, y0, w, w, 3, c);
+    fill_round(x0 + w + gap, y0, w, w, 3, c);
+    fill_round(x0, y0 + w + gap, w, w, 3, c);
+    fill_round(x0 + w + gap, y0 + w + gap, w, w, 3, c);
+}
+
+static void icon_play(int cx, int cy, int s, u32 c)
+{
+    stroke_circle(cx, cy, s / 2, 2, c);
+    for (int i = 0; i < s / 2 - 3; i++) {
+        int h = (s / 2 - 3 - i);
+        fill_rect(cx - s / 8 + i, cy - h, 2, h * 2, c);
+    }
+}
+
+static void icon_bookmark(int cx, int cy, int s, u32 c)
+{
+    int w = s * 2 / 3, h = s;
+    fill_round(cx - w / 2, cy - h / 2, w, h, 3, c);
+    for (int i = 0; i < w / 3; i++)
+        fill_rect(cx - w / 6 + i, cy + h / 2 - i, w / 3 - i * 2, 1, 0x00000000);
+}
+
+static void icon_user(int cx, int cy, int s, u32 c)
+{
+    fill_circle(cx, cy - s / 5, s / 5, c);
+    fill_round(cx - s / 2 + 2, cy + 1, s - 4, s / 2, s / 4, c);
+}
+
+/* ---------------- 横屏：侧栏 + 顶栏 ---------------- */
+
+static const char *NAV_TEXT[5] = {"推荐", "分区", "动态", "收藏", "我的"};
+
+static void draw_sidebar(void)
+{
+    fill_rect(0, 0, 96, SCR_H, RGBA(0x0E, 0x0E, 0x14, 0xFF));
+    fill_rect(95, 0, 1, SCR_H, C_LINE);
+
+    for (int i = 0; i < 5; i++) {
+        int cy = 128 + i * 96;
+        bool on = (i == 0);
+        u32 col = on ? C_PINK : C_TX2;
+        int cx = 48;
+        if (i == 0) icon_home(cx, cy - 10, 26, col);
+        else if (i == 1) icon_grid(cx, cy - 10, 24, col);
+        else if (i == 2) icon_play(cx, cy - 10, 24, col);
+        else if (i == 3) icon_bookmark(cx, cy - 10, 22, col);
+        else icon_user(cx, cy - 10, 24, col);
+        text_center(cx, cy + 14, 15, col, NAV_TEXT[i]);
+    }
+}
+
+static void draw_topbar(void)
+{
+    fill_rect(96, 0, SCR_W - 96, 88, RGBA(0x12, 0x12, 0x1A, 0xFF));
+    fill_rect(96, 87, SCR_W - 96, 1, C_LINE);
+
+    fill_round(120, 26, 36, 36, 12, C_PINK);
+    fill_rect(133, 36, 8, 16, RGBA(0xFF, 0xFF, 0xFF, 0xE8));
+    text(170, 28, 30, C_TX, "推荐");
+
+    stroke_circle(1034, 44, 17, 2, C_TX2);
+    fill_rect(1047, 56, 12, 3, C_TX2);
+
+    fill_round(1074, 24, 78, 40, 20, C_PINK);
+    text_center(1113, 32, 18, RGBA(0xFF, 0xFF, 0xFF, 0xFF), "登录");
+
+    fill_circle(1186, 44, 19, C_CARD2);
+    fill_circle(1186, 44, 8, C_TX2);
+
+    fill_circle(1236, 44, 19, C_CARD2);
+    stroke_round(1228, 36, 12, 16, 3, 2, C_TX2);
+}
+
+/* ---------------- 横屏：4×3 宫格 ---------------- */
+
+#define GX 112
+#define GY 108
+#define GCW 272
+#define GCH 185
+#define GGAP 18
+#define COVER_H 124
+
+static void card_cover(int x, int y, int w, int h, int i)
+{
+    v_gradient(x, y, w, h, COVER_TOP[i], COVER_BOT[i]);
+    int tw = text_w(DURS[i], 15) + 14;
+    fill_round(x + w - tw - 8, y + h - 30, tw, 22, 6, RGBA(0, 0, 0, 0xB0));
+    text(x + w - tw - 1, y + h - 28, 15, C_TX, DURS[i]);
+}
+
+static void draw_grid(void)
+{
+    for (int i = 0; i < ITEM_COUNT; i++) {
+        int r = i / 4, c = i % 4;
+        int x = GX + c * (GCW + GGAP);
+        int y = GY + r * (GCH + GGAP);
+
+        fill_round(x, y, GCW, GCH, 14, C_CARD);
+        card_cover(x, y, GCW, COVER_H, i);
+
+        text_clip(x + 12, y + 134, 17, C_TX, TITLES[i], GCW - 24);
+        text_clip(x + 12, y + 158, 13, C_TX2, UPS[i], GCW - 24);
+
+        if (i == g_focus) stroke_round(x - 4, y - 4, GCW + 8, GCH + 8, 16, 4, C_PINK);
+    }
+}
+
+static void draw_land_home(void)
+{
+    cv_clear(C_BG);
+    draw_sidebar();
+    draw_topbar();
+    draw_grid();
+}
+
+/* ---------------- 播放控制条 ---------------- */
+
+static void fmt_time(char *buf, size_t n, double t)
+{
+    if (t < 0) t = 0;
+    int s = (int)t;
+    snprintf(buf, n, "%02d:%02d", s / 60, s % 60);
+}
+
+static void draw_play_icon(int cx, int cy, bool playing)
+{
+    if (playing) {
+        fill_rect(cx - 5, cy - 8, 4, 16, C_TX);
+        fill_rect(cx + 2, cy - 8, 4, 16, C_TX);
+    } else {
+        for (int i = 0; i < 8; i++) {
+            int h = 8 - i;
+            fill_rect(cx - 4 + i, cy - h, 2, h * 2, C_TX);
         }
     }
 }
 
-/* 实心圆，用逐行描边的办法画，避免开方 */
-static void fill_circle(u8 *base, u32 stride, int cx, int cy, int r, u32 color)
+static void draw_bar(int x, int y, int w)
 {
-    for (int dy = -r; dy <= r; dy++) {
-        int dx = (int)sqrtf((float)(r * r - dy * dy));
-        int py = cy + dy;
-        if (py < 0 || py >= SCREEN_H) continue;
-        u32 *row = (u32 *)(base + (u32)py * stride);
-        int x0 = cx - dx;
-        int x1 = cx + dx;
-        if (x0 < 0) x0 = 0;
-        if (x1 >= SCREEN_W) x1 = SCREEN_W - 1;
-        for (int xx = x0; xx <= x1; xx++) row[xx] = color;
+    char t1[16], t2[16];
+    fmt_time(t1, sizeof(t1), g_pl.pos);
+    fmt_time(t2, sizeof(t2), g_pl.dur);
+
+    /* 播放 / 暂停 */
+    fill_circle(x + 20, y, 20, RGBA(0, 0, 0, 0x90));
+    draw_play_icon(x + 20, y, g_pl.playing);
+
+    text(x + 48, y - 9, 15, C_TX, t1);
+    int pw = text_w(t1, 15);
+    text(x + 48 + pw + 6, y - 9, 15, C_TX2, "/");
+    text(x + 48 + pw + 16, y - 9, 15, C_TX2, t2);
+
+    /* 进度条 */
+    int px0 = x + 48 + pw + 22 + text_w(t2, 15);
+    int px1 = x + w - 240;
+    if (px1 > px0 + 40) {
+        fill_round(px0, y - 2, px1 - px0, 4, 2, RGBA(0xFF, 0xFF, 0xFF, 0x38));
+        double p = g_pl.dur > 0 ? g_pl.pos / g_pl.dur : 0;
+        if (p < 0) p = 0;
+        if (p > 1) p = 1;
+        int fw = (int)((px1 - px0) * p);
+        if (fw > 3) fill_round(px0, y - 2, fw, 4, 2, C_PINK);
+        fill_circle(px0 + fw, y, 8, C_PINK);
+    }
+
+    /* 倍速 / 音量 / 全屏 */
+    int bx = x + w - 200;
+    fill_round(bx, y - 15, 54, 30, 15, RGBA(0, 0, 0, 0x90));
+    text_center(bx + 27, y - 9, 15, C_TX, "1.0x");
+
+    fill_circle(bx + 84, y, 18, RGBA(0, 0, 0, 0x90));
+    fill_rect(bx + 77, y - 6, 4, 12, C_TX);
+    for (int i = 0; i < 4; i++) {
+        int h = 4 + i * 3;
+        fill_rect(bx + 83 + i * 4, y - h / 2, 2, h, C_TX);
+    }
+
+    /* 音量：竖条贴在音量按钮正上方 */
+    int vx = bx + 84;
+    int vch = 96, vbot = y - 30;
+    fill_round(vx - 13, vbot - vch, 26, vch, 13, RGBA(0, 0, 0, 0x90));
+    fill_round(vx - 3, vbot - vch + 10, 6, vch - 20, 3, RGBA(0xFF, 0xFF, 0xFF, 0x33));
+    int fh = (int)((vch - 20) * g_pl.volume);
+    if (fh > 2) fill_round(vx - 3, vbot - 10 - fh, 6, fh, 3, C_PINK);
+    fill_circle(vx, vbot - 10 - fh, 7, C_TX);
+
+    fill_circle(bx + 138, y, 18, RGBA(0, 0, 0, 0x90));
+    stroke_round(bx + 130, y - 8, 14, 16, 4, 2, C_TX);
+    fill_rect(bx + 127, y - 1, 3, 3, C_TX);
+}
+
+/* ---------------- 横屏播放详情 ---------------- */
+
+#define LVX GX
+#define LVY GY
+#define LVW 800
+#define LVH 450
+
+static void draw_land_play(bool with_video)
+{
+    draw_sidebar();
+    draw_topbar();
+
+    if (!with_video) {
+        fill_round(LVX, LVY, LVW, LVH, 12, C_BLACK);
+        text_center(LVX + LVW / 2, LVY + LVH / 2 - 12, 20, C_TX2, "点击 A 开始播放");
+    }
+
+    int cx = LVX + LVW + 24;
+    int cw = SCR_W - cx - 24;
+    fill_round(cx, LVY, cw, 470, 14, C_CARD);
+    text(cx + 20, LVY + 16, 20, C_TX, "评论 1.2 万");
+
+    const char *cmts[5] = {
+        "这个风扇型号能给个链接吗，找了好久",
+        "改完之后待机温度多少，我现在待机 45 度",
+        "铜箔那一步建议加一层绝缘，容易短路",
+        "三小时不降频，这个比我那台强太多了",
+        "求个拆机工具清单，谢谢老哥",
+    };
+    for (int i = 0; i < 5; i++) {
+        int yy = LVY + 58 + i * 64;
+        fill_circle(cx + 32, yy + 12, 15, C_CARD2);
+        text_clip(cx + 56, yy + 2, 15, C_TX2, cmts[i], cw - 76);
+    }
+
+    int iy = LVY + LVH + 16;
+    text_clip(LVX, iy, 24, C_TX, TITLES[g_focus % ITEM_COUNT], LVW);
+    text(LVX, iy + 34, 14, C_TX2, METAS[g_focus % ITEM_COUNT]);
+
+    fill_circle(LVX + 20, iy + 78, 19, C_CARD2);
+    text(LVX + 50, iy + 66, 16, C_TX, UPS[g_focus % ITEM_COUNT]);
+    text(LVX + 50, iy + 88, 13, C_TX2, "42.8 万粉丝 · 182 个视频");
+
+    fill_round(LVX + LVW - 92, iy + 66, 88, 34, 17, C_PINK);
+    text_center(LVX + LVW - 48, iy + 74, 15, RGBA(0xFF, 0xFF, 0xFF, 0xFF), "+ 关注");
+
+    if (g_show_ctl) {
+        fill_rect(LVX, LVY + LVH - 62, LVW, 62, RGBA(0, 0, 0, 0x60));
+        draw_bar(LVX + 16, LVY + LVH - 30, LVW - 32);
     }
 }
 
-static u32 hsv_to_rgb(float h, float s, float v, u8 a)
+/* ---------------- 竖屏 ---------------- */
+
+static void draw_port_ui(bool with_video)
 {
-    float r = 0, g = 0, b = 0;
-    int i = (int)(h * 6.0f) % 6;
-    float f = h * 6.0f - (float)(int)(h * 6.0f);
-    float p = v * (1.0f - s);
-    float q = v * (1.0f - f * s);
-    float t = v * (1.0f - (1.0f - f) * s);
-    switch (i) {
-        case 0: r = v; g = t; b = p; break;
-        case 1: r = q; g = v; b = p; break;
-        case 2: r = p; g = v; b = t; break;
-        case 3: r = p; g = q; b = v; break;
-        case 4: r = t; g = p; b = v; break;
-        default: r = v; g = p; b = q; break;
+    if (!with_video) {
+        v_gradient(0, 0, PW, PH, RGBA(0x24, 0x10, 0x2A, 0xFF), RGBA(0x08, 0x08, 0x0E, 0xFF));
+        text_center(PW / 2, PH / 2 - 20, 22, C_TX2, "按 A 开始播放");
     }
-    return RGBA8((u8)(r * 255.0f), (u8)(g * 255.0f), (u8)(b * 255.0f), a);
+
+    /* 顶部标签 */
+    fill_rect(0, 0, PW, 100, RGBA(0, 0, 0, 0x44));
+    const char *tabs[5] = {"关注", "推荐", "热门", "影视", "直播"};
+    for (int i = 0; i < 5; i++) {
+        bool on = (i == 1);
+        u32 col = on ? RGBA(0xFF, 0xFF, 0xFF, 0xFF) : RGBA(0xFF, 0xFF, 0xFF, 0x9A);
+        text_center(72 + i * 144, 32, 22, col, tabs[i]);
+        if (on) fill_round(72 + i * 144 - 14, 64, 28, 4, 2, C_TX);
+    }
+
+    /* 信息块：贴着底栏上方，别挡画面中间 */
+    fill_rect(0, 1000, PW, 160, RGBA(0, 0, 0, 0x40));
+    text(28, 1012, 18, RGBA(0xFF, 0xFF, 0xFF, 0xC8), "@演示片源");
+    text_clip(28, 1042, 26, C_TX, TITLES[g_feed % ITEM_COUNT], PW - 56);
+    text(28, 1082, 14, RGBA(0xFF, 0xFF, 0xFF, 0x99), METAS[g_feed % ITEM_COUNT]);
+
+    fill_circle(40, 1122, 12, RGBA(0, 0, 0, 0x60));
+    text(58, 1112, 16, C_TX, "8321");
+    fill_circle(148, 1122, 12, RGBA(0, 0, 0, 0x60));
+    text(166, 1112, 16, C_TX, "评论区");
+
+    /* 底栏 */
+    if (g_show_ctl) {
+        fill_rect(0, 1150, PW, 60, RGBA(0, 0, 0, 0x50));
+        draw_bar(20, 1180, PW - 40);
+    }
+
+    /* 底部标签栏 */
+    fill_rect(0, PH - 128, PW, 128, RGBA(0x0B, 0x0B, 0x10, 0xE6));
+    fill_rect(0, PH - 128, PW, 1, C_LINE);
+    for (int i = 0; i < 5; i++) {
+        int cx = 72 + i * 144;
+        bool on = (i == 0);
+        u32 col = on ? C_PINK : C_TX2;
+        if (i == 0) icon_home(cx, PH - 88, 24, col);
+        else if (i == 1) icon_grid(cx, PH - 88, 22, col);
+        else if (i == 2) icon_play(cx, PH - 88, 22, col);
+        else if (i == 3) icon_bookmark(cx, PH - 88, 20, col);
+        else icon_user(cx, PH - 88, 22, col);
+        text_center(cx, PH - 52, 14, col, NAV_TEXT[i]);
+    }
 }
+
+/* ---------------- 播放控制 ---------------- */
+
+static const char *clip_path(bool portrait)
+{
+    static char path[96];
+    const char *name = portrait ? "clipv.mp4" : "clipw.mp4";
+    if (g_romfs) {
+        snprintf(path, sizeof(path), "romfs:/%s", name);
+        FILE *f = fopen(path, "rb");
+        if (f) { fclose(f); return path; }
+    }
+    snprintf(path, sizeof(path), "sdmc:/switch/switch-demo/videos/%s", name);
+    return path;
+}
+
+static void start_play(void)
+{
+    g_page = PAGE_PLAY;
+    if (g_mode == MODE_LAND) {
+        player_open(clip_path(false), LVX, LVY, LVW, LVH);
+    } else {
+        if (g_feed % ITEM_COUNT == 1) player_open(clip_path(true), 0, 0, PW, PH);
+        else player_open(clip_path(false), 0, (PH - 405) / 2, PW, 405);
+    }
+    g_show_ctl = true;
+    g_ctl_ms = now_ms();
+}
+
+static void stop_play(void)
+{
+    player_close();
+    g_page = PAGE_HOME;
+}
+
+/* ---------------- 输入 ---------------- */
+
+static void step_input(u64 k)
+{
+    if (g_page == PAGE_PLAY) {
+        if (k & HidNpadButton_B) { stop_play(); return; }
+        if (k & HidNpadButton_A) { player_toggle(); g_show_ctl = true; g_ctl_ms = now_ms(); }
+        if (k & HidNpadButton_L) player_seek_rel(-10.0);
+        if (k & HidNpadButton_R) player_seek_rel(10.0);
+        if (k & HidNpadButton_Up) {
+            g_pl.volume += 0.08f; if (g_pl.volume > 1.0f) g_pl.volume = 1.0f;
+            g_show_ctl = true; g_ctl_ms = now_ms();
+        }
+        if (k & HidNpadButton_Down) {
+            g_pl.volume -= 0.08f; if (g_pl.volume < 0.0f) g_pl.volume = 0.0f;
+            g_show_ctl = true; g_ctl_ms = now_ms();
+        }
+        if (k & HidNpadButton_X) {
+            g_mode = (g_mode == MODE_LAND) ? MODE_PORT : MODE_LAND;
+            stop_play();
+        }
+        return;
+    }
+
+    if (g_mode == MODE_LAND) {
+        int r = g_focus / 4, c = g_focus % 4;
+        if (k & HidNpadButton_Left)  c = (c + 3) % 4;
+        if (k & HidNpadButton_Right) c = (c + 1) % 4;
+        if (k & HidNpadButton_Up)    r = (r + 2) % 3;
+        if (k & HidNpadButton_Down)  r = (r + 1) % 3;
+        g_focus = r * 4 + c;
+        if (k & HidNpadButton_A) start_play();
+        if (k & HidNpadButton_X) { g_mode = MODE_PORT; g_feed = 0; start_play(); }
+    } else {
+        if (k & HidNpadButton_Up)   { g_feed = (g_feed + ITEM_COUNT - 1) % ITEM_COUNT; stop_play(); start_play(); }
+        if (k & HidNpadButton_Down) { g_feed = (g_feed + 1) % ITEM_COUNT; stop_play(); start_play(); }
+        if (k & HidNpadButton_A)    { if (g_page == PAGE_PLAY) player_toggle(); else start_play(); }
+        if (k & HidNpadButton_X)    { stop_play(); g_mode = MODE_LAND; }
+    }
+}
+
+/* ---------------- 主循环 ---------------- */
 
 int main(int argc, char **argv)
 {
     (void)argc; (void)argv;
 
-    NWindow *win = nwindowGetDefault();
-    Framebuffer fb;
-    framebufferCreate(&fb, win, SCREEN_W, SCREEN_H, PIXEL_FORMAT_RGBA_8888, 2);
-    framebufferMakeLinear(&fb);
-
-    padConfigureInput(1, HidNpadStyleSet_NpadStandard);
-    PadState pad;
-    padInitializeDefault(&pad);
-
-    Ball ball = { SCREEN_W / 2.0f, SCREEN_H / 2.0f, 5.0f, 3.4f };
-    const float radius = 42.0f;
-    float hue = 0.0f;
-    bool inverted = false;
-
-    /* 拖尾环形缓冲 */
-    enum { TRAIL = 14 };
-    float trail[TRAIL][2];
-    int trail_head = 0;
-    int trail_count = 0;
-
-    while (appletMainLoop()) {
-        padUpdate(&pad);
-        u64 down = padGetButtonsDown(&pad);
-        u64 held = padGetButtons(&pad);
-
-        if (down & HidNpadButton_Plus) break;
-        if (down & HidNpadButton_A) { ball.vx *= 1.2f; ball.vy *= 1.2f; }
-        if (down & HidNpadButton_B) { ball.vx *= 0.8f; ball.vy *= 0.8f; }
-        if (down & HidNpadButton_X) {
-            ball.x = SCREEN_W / 2.0f; ball.y = SCREEN_H / 2.0f;
-            ball.vx = 5.0f; ball.vy = 3.4f; inverted = false;
-        }
-        if (down & HidNpadButton_Y) inverted = !inverted;
-
-        /* 摇杆推力 */
-        HidAnalogStickState ls = padGetStickPos(&pad, 0);
-        float ax = (float)ls.x / 32767.0f;
-        float ay = (float)ls.y / 32767.0f;
-        if (fabsf(ax) > 0.2f) ball.vx += ax * 0.35f;
-        if (fabsf(ay) > 0.2f) ball.vy -= ay * 0.35f;
-
-        /* 限速，别飞到天外 */
-        float sp = sqrtf(ball.vx * ball.vx + ball.vy * ball.vy);
-        if (sp > 22.0f) { ball.vx *= 22.0f / sp; ball.vy *= 22.0f / sp; }
-        if (sp < 0.6f) { ball.vx = 0.6f; ball.vy = 0.6f; }
-
-        ball.x += inverted ? -ball.vx : ball.vx;
-        ball.y += inverted ? -ball.vy : ball.vy;
-
-        /* 碰边反弹 */
-        if (ball.x - radius < 0) { ball.x = radius; ball.vx = -ball.vx; }
-        if (ball.x + radius > SCREEN_W) { ball.x = SCREEN_W - radius; ball.vx = -ball.vx; }
-        if (ball.y - radius < 0) { ball.y = radius; ball.vy = -ball.vy; }
-        if (ball.y + radius > SCREEN_H) { ball.y = SCREEN_H - radius; ball.vy = -ball.vy; }
-
-        trail[trail_head][0] = ball.x;
-        trail[trail_head][1] = ball.y;
-        trail_head = (trail_head + 1) % TRAIL;
-        if (trail_count < TRAIL) trail_count++;
-
-        hue += 0.004f;
-        if (hue > 1.0f) hue -= 1.0f;
-
-        u32 stride = 0;
-        u8 *base = framebufferBegin(&fb, &stride);
-
-        /* 背景：竖向渐变 */
-        for (int y = 0; y < SCREEN_H; y++) {
-            float t = (float)y / (float)SCREEN_H;
-            u8 r = (u8)(10 + 18 * t);
-            u8 g = (u8)(14 + 24 * t);
-            u8 b = (u8)(34 + 40 * t);
-            u32 c = RGBA8(r, g, b, 255);
-            u32 *row = (u32 *)(base + (u32)y * stride);
-            for (int x = 0; x < SCREEN_W; x++) row[x] = c;
-        }
-
-        /* 拖尾 */
-        for (int i = 0; i < trail_count; i++) {
-            int idx = (trail_head - 1 - i + TRAIL * 2) % TRAIL;
-            float fade = 1.0f - (float)i / (float)TRAIL;
-            int rr = (int)(radius * 0.85f * fade);
-            if (rr <= 0) continue;
-            u32 c = hsv_to_rgb(hue, 0.55f, 0.45f * fade, (u8)(90 * fade));
-            fill_circle(base, stride, (int)trail[idx][0], (int)trail[idx][1], rr, c);
-        }
-
-        /* 主体 */
-        fill_circle(base, stride, (int)ball.x, (int)ball.y, (int)radius,
-                    hsv_to_rgb(hue, 0.85f, 1.0f, 255));
-
-        /* 右下角按钮指示灯 */
-        struct { u64 mask; int dx; int dy; float h; } lights[4] = {
-            { HidNpadButton_A, 0,   0,  0.33f },
-            { HidNpadButton_B, -86, 0,  0.02f },
-            { HidNpadButton_X, 0,  -86, 0.58f },
-            { HidNpadButton_Y, 86,  0,  0.80f },
-        };
-        int ox = SCREEN_W - 190;
-        int oy = SCREEN_H - 110;
-        for (int i = 0; i < 4; i++) {
-            bool on = (held & lights[i].mask) != 0;
-            int cx = ox + lights[i].dx;
-            int cy = oy + lights[i].dy;
-            fill_circle(base, stride, cx, cy, on ? 30 : 26,
-                        on ? hsv_to_rgb(lights[i].h, 0.9f, 1.0f, 255)
-                           : RGBA8(255, 255, 255, 40));
-        }
-
-        framebufferEnd(&fb);
+    g_romfs = R_SUCCEEDED(romfsInit());
+    if (!font_load("romfs:/font.bin")) {
+        consoleInit(NULL);
+        printf("font.bin 加载失败：romfs 没打包进去？\n");
+        consoleUpdate(NULL);
+        svcSleepThread(3000000000ULL);
+        consoleExit(NULL);
+        return 1;
     }
 
-    framebufferClose(&fb);
+    if (R_FAILED(framebufferCreate(&g_fb, nwindowGetDefault(), SCR_W, SCR_H,
+                                   PIXEL_FORMAT_RGBA_8888, 2)))
+        return 1;
+    framebufferMakeLinear(&g_fb);
+
+    padConfigureInput(1, HidNpadStyleSet_NpadStandard);
+    padInitializeDefault(&g_pad);
+
+    Canvas cv;
+    bool rot = false;
+
+    while (appletMainLoop()) {
+        padUpdate(&g_pad);
+        u64 k = padGetButtonsDown(&g_pad);
+        if (k & HidNpadButton_Plus) break;
+
+        step_input(k);
+
+        rot = (g_mode == MODE_PORT);
+        cv_begin(&cv, rot ? PW : SCR_W, rot ? PH : SCR_H);
+
+        if (g_page == PAGE_PLAY) {
+            cv_clear(C_BLACK);
+            player_step();
+            bool vid = g_pl.open;
+            if (rot) draw_port_ui(vid);
+            else     draw_land_play(vid);
+            if (g_show_ctl && now_ms() - g_ctl_ms > 5000) g_show_ctl = false;
+        } else {
+            if (rot) { cv_clear(C_BLACK); draw_port_ui(false); }
+            else     draw_land_home();
+        }
+
+        present(&g_fb, rot);
+        svcSleepThread(16000000ULL);
+    }
+
+    player_close();
+    framebufferClose(&g_fb);
+    if (g_romfs) romfsExit();
     return 0;
 }

@@ -14,9 +14,10 @@ TARGET      :=  switch-demo
 BUILD       :=  build
 SOURCES     :=  source
 DATA        :=  data
-INCLUDES    :=  include
+INCLUDES    :=  include source
+ROMFS       :=  romfs
 
-APP_TITLE   :=  Switch Demo
+APP_TITLE   :=  BiliBili for Switch
 APP_AUTHOR  :=  Kratospan
 APP_VERSION :=  1.0.0
 
@@ -26,14 +27,18 @@ ARCH    :=  -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
 CFLAGS  :=  -g -Wall -O2 -ffunction-sections \
             $(ARCH) $(DEFINES)
 
-CFLAGS  +=  $(INCLUDE) -D__SWITCH__
+CFLAGS  +=  $(INCLUDE) -D__SWITCH__ -D_GNU_SOURCE
 
-CXXFLAGS := $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++17
+CXXFLAGS := $(CFLAGS) -fno-rtti -fno-exceptions
 
 ASFLAGS :=  -g $(ARCH)
 LDFLAGS  =  -specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
 
-LIBS    :=  -lm -lnx
+# FFmpeg 静态库：依赖者在前，-lnx 与 -lm 收尾（与已跑通的 Switch-URL-Player 保持一致）
+LIBS    :=  -lavformat -lavcodec -lswscale -lswresample -lavutil \
+            -lz -lbz2 -lmbedtls -lmbedcrypto -lmbedx509 \
+            -lass -lfreetype -lfribidi -ldav1d \
+            -lnx -lm
 
 LIBDIRS :=  $(PORTLIBS) $(LIBNX)
 
@@ -71,7 +76,7 @@ export INCLUDE   :=  $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
 
 export LIBPATHS  :=  $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
-export NROFLAGS  +=  --nacp=$(TOPDIR)/$(TARGET).nacp
+export NROFLAGS  +=  --nacp=$(TOPDIR)/$(TARGET).nacp --romfsdir=$(TOPDIR)/$(ROMFS)
 
 .PHONY: $(BUILD) clean all
 
@@ -96,10 +101,6 @@ all : $(OUTPUT).nro
 $(OUTPUT).nro : $(OUTPUT).elf $(OUTPUT).nacp
 
 $(OUTPUT).elf : $(OFILES)
-
-$(OUTPUT).nacp:
-	@echo building nacp ...
-	@nacptool --create "$(APP_TITLE)" "$(APP_AUTHOR)" "$(APP_VERSION)" $@ --icon=$(TOPDIR)/icon.jpg
 
 -include $(DEPENDS)
 

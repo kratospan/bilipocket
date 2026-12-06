@@ -1,87 +1,83 @@
-# Switch Demo（libnx 原生小 demo）
+# 哔哩哔哩 for Switch · 原生版（libnx + FFmpeg）
 
-一个能在 Switch 一代掌机上跑的自制程序（homebrew），编译产物是 `.nro`。
+**不是网页壳，也不是 WebApplet。** 界面用 C 自己在软件画布上一像素一像素画出来，视频用 FFmpeg 自己解码，声音走 `audout`。产物仍然是单个 `switch-demo.nro`。
 
-不用 SDL、不用引擎，纯 libnx 直接操作帧缓冲，所以体积很小（几十 KB），启动秒开。
+## 现在能做什么
 
-## 它会做什么
-
-- 全屏 1280×720 渲染，深蓝渐变背景
-- 一个霓虹色圆球在屏幕里弹跳，带渐隐拖尾，颜色随时间循环
-- 右下角四颗小灯，实时显示 A / B / X / Y 的按下状态
-- 摇杆可以给球施加推力
+| 页面 | 内容 |
+| --- | --- |
+| 横屏首页 | 左侧图标栏（推荐/分区/动态/收藏/我的）+ 顶栏（Logo、搜索、登录、主题）+ 4×3 视频宫格 |
+| 横屏播放详情 | 视频区 + 右侧评论区 + 作者卡片，底部一整条控件栏 |
+| 竖屏推荐流 | 720×1280 逻辑画布整块顺时针旋转 90°，视频号式满屏、顶部频道标签、底部标签栏 |
+| 播放控件 | 播放/暂停 · 时间 · 进度条（带大圆点）· 倍速 · 音量竖条（贴在音量键上方）· 全屏；5 秒不动自动隐藏 |
 
 ## 按键
 
 | 按键 | 作用 |
-|---|---|
-| 左摇杆 / 十字键 | 推球（施力） |
-| A | 加速（速度 ×1.2） |
-| B | 减速（速度 ×0.8） |
-| X | 复位到中心、恢复初速 |
-| Y | 反转方向 |
+| --- | --- |
+| 十字键 | 横屏移动焦点 / 竖屏上下切流 |
+| A | 进入详情 / 播放暂停 |
+| B | 返回 |
+| X | 横竖屏切换 |
+| L / R | 快退 / 快进 10 秒（播放页） |
+| 上 / 下 | 音量 +/-（播放页） |
 | + | 退出程序 |
 
-## 目录
+> 竖屏是把 720×1280 的画布**整块旋转**后输出到 1280×720 的屏幕，所以你要像刷视频号那样把机器转 90° 才是正的。这是刻意的，不是 bug。
+
+## 装机
+
+1. 把 `switch-demo.nro` 丢到 SD 卡 `sd:/switch/switch-demo/switch-demo.nro`。
+2. 启动器（hbmenu）里点开即可；建议按住 `R` 打开任意游戏进入 hbmenu（applet 模式内存更宽松）。
+3. 演示片源和字体已经打进 NRO 的 romfs（`romfs/font.bin`、`romfs/clipw.mp4`、`romfs/clipv.mp4`），**不用额外拷文件**。
+
+想换自己的片源，也可以放到 SD 卡上做兜底：
 
 ```
-switch-demo/
-├── source/main.c            # 全部逻辑都在这一个文件里
-├── Makefile                 # devkitPro 标准 libnx 模板
-├── README.md
-└── .github/workflows/build.yml   # 云端编译，不用本地装工具链
+sd:/switch/switch-demo/videos/clipw.mp4   # 横屏 16:9
+sd:/switch/switch-demo/videos/clipv.mp4   # 竖屏 9:16
 ```
 
-## 方式一：本地编译（macOS）
+romfs 里的找不到时会自动落到这两个路径。
 
-1. 装 devkitPro（约 1.5G，一次就够）：
-   - 打开 <https://devkitpro.org/wiki/Getting_Started>
-   - macOS 选 `devkitpro-pacman` 安装包，一路默认，装到 `/opt/devkitpro`
-2. 装 Switch 工具链：
+## 结构
+
+```
+source/main.c     页面、焦点、按键、主循环
+source/gfx.h|c     软件画布：矩形/圆角/圆/渐变/点阵字体/旋转输出
+source/player.h|c  FFmpeg 解码 → 直接贴进画布；音频走 audout
+tools/gen_font.py  扫描源码里用到的字符，用系统中文字体渲染成 romfs/font.bin
+romfs/             font.bin + 两段演示片源（打包进 NRO）
+```
+
+字体是**按需子集**：`gen_font.py` 只把源码字符串里真正出现的字渲染进 `font.bin`（当前 303 个字，187 KB），改了界面文案后记得重跑一次：
 
 ```bash
-sudo /opt/devkitpro/pacman/bin/pacman -S switch-dev
+python3 tools/gen_font.py
 ```
 
-3. 编译：
+容器格式：`FNT1` + `count/cell_w/cell_h/bitmap_offset` + `count × {u32 codepoint, u16 adv, u16 pad}`（按码点升序，供二分查找）+ 灰度位图。
+
+## 编译
+
+本地没有 devkitPro 也能编——推上去让 GitHub Actions 编：
+
+```bash
+git add -A && git commit -m "原生版" && git push
+```
+
+Actions 里跑 `make`，容器 `devkitpro/devkita64:latest`，先 `dkp-pacman -S switch-ffmpeg` 装解码库，产物 `switch-demo.nro`。推 tag（`v1.1.0`）会自动建 Release 挂上 NRO。
+
+本地编译（装了 devkitPro 的话）：
 
 ```bash
 export DEVKITPRO=/opt/devkitpro
-export DEVKITA64=$DEVKITPRO/devkitA64
-export PATH=$DEVKITPRO/tools/bin:$DEVKITA64/bin:$PATH
-
-cd switch-demo
-make -j8
+dkp-pacman -S switch-ffmpeg
+make -j$(nproc)
 ```
 
-产物：`switch-demo.nro`
+## 还没做的
 
-## 方式二：云端编译（推荐，本地什么都不装）
-
-把整个 `switch-demo` 目录推到自己的 GitHub 仓库，Actions 会自动在 `devkitpro/devkita64` 容器里 `make`，
-跑完在 Actions 页面的 Artifacts 里直接下载 `switch-demo-nro.zip`。
-
-## 怎么装到 Switch
-
-前提：机器已经能跑自制程序（一代机需要 RCM 短接 + 注入 payload，装好 Atmosphère + hekate）。
-
-1. 把 `switch-demo.nro` 拷到 SD 卡根目录的 `switch/` 文件夹里
-   （没有就新建，最终形如 `SD:/switch/switch-demo.nro`）
-2. SD 卡插回 Switch，注入开机，进 Atmosphère
-3. 进「相册」（Album），就是 hbmenu
-4. 选中 `switch-demo` 按 A 运行
-
-返回桌面按 `+`，程序会自己退出；中途卡住按 `Home` 也能回桌面。
-
-## 想改点什么
-
-- 球的大小：`main.c` 里的 `radius`
-- 初速：`Ball ball = { ..., 5.0f, 3.4f }`
-- 拖尾长度：`enum { TRAIL = 14 }`
-- 背景色：背景渐变那段里的三个 `u8 r/g/b`
-
-## 说明
-
-这份代码按 libnx 当前 API 写的（`nwindowGetDefault` + `framebufferCreate`，适配 5.0 以上固件的新帧缓冲接口），
-但编写环境里没有 devkitPro 工具链（也没法联网拉取），所以**没有在本机实际编译验证过**。
-如果 `make` 报错，把报错贴出来，基本都是模板上的小问题，一两分钟能改好。
+- 登录、真接口、弹幕、评论分页都还没接，现在是固定文案 + 两段演示片源。
+- 焦点只在横屏宫格内移动，侧栏/顶栏按钮还不能按。
+- 只支持 H.264/AAC 的 mp4；4K 片源在真机上会掉帧。

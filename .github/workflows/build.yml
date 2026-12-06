@@ -4,7 +4,6 @@ on:
   push:
     branches: [main, master]
     tags: ["v*"]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -20,58 +19,37 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install FFmpeg and dependencies
+        run: |
+          dkp-pacman -Syu --noconfirm || true
+          dkp-pacman -S --needed --noconfirm switch-ffmpeg || true
+          dkp-pacman -S --needed --noconfirm switch-zlib switch-bzip2 || true
+
       - name: Build
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITA64=$DEVKITPRO/devkitA64
           export PATH=$DEVKITPRO/tools/bin:$DEVKITA64/bin:$PATH
-          make -j"$(nproc)"
+          set -o pipefail
+          make -j"$(nproc)" 2>&1 | tee build.log
 
-      - name: Embed icon
-        run: |
-          export DEVKITPRO=/opt/devkitpro
-          export PATH=$DEVKITPRO/tools/bin:$PATH
-          nacptool --create "Switch Demo" "Kratospan" "1.0.0" --icon=icon.jpg /tmp/app.nacp
-          ls -l /tmp/app.nacp
-          ELF=$(find . -name "*.elf" | head -1)
-          echo "elf=$ELF"
-          elf2nro "$ELF" switch-demo.nro --nacp=/tmp/app.nacp
-          ls -l switch-demo.nro
-
-      - name: Check output
-        run: ls -lh switch-demo.nro
-
-      - name: Diagnostics
+      - name: Show output
         if: always()
         run: |
-          export DEVKITPRO=/opt/devkitpro
-          export PATH=$DEVKITPRO/tools/bin:$PATH
-          {
-            echo "== help full =="
-            nacptool 2>&1
-            echo "== variant A: icon before outfile =="
-            nacptool --create "X" "Y" "1.0" --icon=icon.jpg /tmp/a.nacp 2>&1; echo "rc=$?"
-            ls -l /tmp/a.nacp 2>&1
-            echo "== variant B: icon after outfile =="
-            nacptool --create "X" "Y" "1.0" /tmp/b.nacp --icon=icon.jpg 2>&1; echo "rc=$?"
-            ls -l /tmp/b.nacp 2>&1
-            echo "== elf files =="
-            find . -name "*.elf" -exec ls -l {} \;
-            echo "== icon jpeg info =="
-            ls -l icon.jpg
-          } > diag.txt 2>&1 || true
-          cat diag.txt
+          ls -lh switch-demo.nro 2>&1 || true
+          tail -40 build.log 2>&1 || true
 
-      - name: Publish diagnostics
+      - name: Publish build log
         if: always()
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: diag
           name: diag
-          body: build diagnostics
-          files: diag.txt
+          body: build log
+          files: build.log
 
-      - name: Upload artifacts
+      - name: Upload nro artifact
         uses: actions/upload-artifact@v4
         with:
           name: switch-demo-nro
