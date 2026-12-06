@@ -2,7 +2,13 @@ name: Build NRO
 
 on:
   push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -17,15 +23,17 @@ jobs:
           export DEVKITPRO=/opt/devkitpro
           export DEVKITA64=$DEVKITPRO/devkitA64
           export PATH=$DEVKITPRO/tools/bin:$DEVKITA64/bin:$PATH
-          make -j$(nproc)
+          make -j"$(nproc)"
+
+      - name: Check output
+        run: ls -lh switch-demo.nro
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: switch-demo-nro
-          path: |
-            *.nro
-            *.nacp
+          path: switch-demo.nro
+          if-no-files-found: error
 
   release:
     if: startsWith(github.ref, 'refs/tags/')
@@ -39,6 +47,4 @@ jobs:
           name: switch-demo-nro
       - uses: softprops/action-gh-release@v2
         with:
-          files: |
-            switch-demo.nro
-            switch-demo.nacp
+          files: switch-demo.nro
