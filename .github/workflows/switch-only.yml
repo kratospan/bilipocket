@@ -5,6 +5,9 @@ on:
     branches: [ wiliwili ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-switch:
     runs-on: ubuntu-latest
@@ -26,7 +29,13 @@ jobs:
         run: |
           find . -name "wiliwili.nro" -ls || true
           NRO=$(find . -name "wiliwili.nro" | head -1)
-          if [ -n "$NRO" ]; then cp "$NRO" ./wiliwili.nro; ls -l wiliwili.nro; fi
+          if [ -n "$NRO" ]; then
+            cp "$NRO" ./wiliwili.nro
+            ls -l wiliwili.nro
+            echo "nro $(stat -c %s wiliwili.nro) bytes, md5 $(md5sum wiliwili.nro | cut -d" " -f1)" | tee -a ciout.log
+          else
+            echo "NO NRO FOUND" | tee -a ciout.log
+          fi
 
       - name: Publish to ci-log
         if: always()
@@ -37,4 +46,5 @@ jobs:
           git add -f ciout.log || true
           if [ -f wiliwili.nro ]; then git add -f wiliwili.nro; fi
           git commit -m "ci build ${GITHUB_SHA::7}" || true
-          git push -f origin ciout:ci-log
+          git remote -v
+          git push -f origin ciout:ci-log || (echo "PUSH FAILED"; exit 1)
