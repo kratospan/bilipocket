@@ -100,7 +100,7 @@ void DynamicActivity::load() {
             for (auto& v : items)
                 listBox->addView(makeVideoRow(v.pic, v.title, v.owner.name, v.bvid));
         });
-    }, [this](const std::string& e) {
+    }, [this](const std::string& e, int) {
         brls::sync([this, e]() {
             if (status) status->setText("动态加载失败：" + e);
         });
@@ -136,7 +136,7 @@ void FavoritesActivity::load() {
             for (auto& v : w.list)
                 listBox->addView(makeVideoRow(v.pic, v.title, "稍后再看", v.bvid));
         });
-    }, [this](const std::string& e) {
+    }, [this](const std::string& e, int) {
         brls::sync([this, e]() {
             if (status) status->setText("收藏加载失败（未登录时为空）：" + e);
         });
@@ -174,7 +174,7 @@ void HistoryActivity::load() {
                 listBox->addView(makeVideoRow(v.cover, v.title, sub, v.history.bvid));
             }
         });
-    }, [this](const std::string& e) {
+    }, [this](const std::string& e, int) {
         brls::sync([this, e]() {
             if (status) status->setText("历史加载失败（未登录时为空）：" + e);
         });
@@ -228,7 +228,7 @@ View* MeActivity::createContentView() {
                     status->setFontSize(13);
                 }
             });
-        }, [this](const std::string& e) {
+        }, [this](const std::string& e, int) {
             brls::sync([this, e]() {
                 if (status) status->setText("获取二维码失败：" + e);
             });
@@ -262,7 +262,7 @@ View* MeActivity::createContentView() {
                 infoBox->addView(s);
                 if (status) status->setText("已登录");
             });
-        }, [this](const std::string& e) {
+        }, [this](const std::string& e, int) {
             brls::sync([this, e]() {
                 if (status) status->setText("未登录：" + e);
             });
@@ -293,7 +293,7 @@ void MeActivity::load() {
             infoBox->addView(s);
             if (status) status->setText("已登录");
         });
-    }, [this](const std::string&) {
+    }, [this](const std::string&, int) {
         brls::sync([this]() {
             if (status) status->setText("未登录状态下，收藏 / 历史接口会返回空");
         });
@@ -378,7 +378,7 @@ void SearchActivity::doSearch(const std::string& key) {
                 col = (col + 1) % 4;
             }
         });
-    }, [this](const std::string& e) {
+    }, [this](const std::string& e, int) {
         brls::sync([this, e]() {
             if (!listBox) return;
             status = mkLabel("搜索失败：" + e, 16, nvgRGB(0xFB, 0x72, 0x99));

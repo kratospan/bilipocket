@@ -5,9 +5,9 @@ namespace api {
 
 using namespace bilibili;
 
-static Err wrap(Err err) {
-    return [err](const std::string& e) {
-        if (err) err(e);
+static bilibili::ErrorCallback wrap(Err err) {
+    return [err](const std::string& e, int code) {
+        if (err) err(e, code);
     };
 }
 
@@ -63,10 +63,6 @@ void dynamicVideos(int page, std::function<void(const DynamicVideoListResult&)> 
         wrap(err));
 }
 
-void dynamicDetail(const std::string& id, Err err) {
-    BilibiliClient::get_dynamic_detail(id, [](auto&) {}, wrap(err));
-}
-
 void searchVideo(const std::string& key, std::function<void(const VideoItemSearchListResult&)> ok, Err err) {
     BilibiliClient::search_video(
         key, "video", 1, "",
@@ -114,7 +110,7 @@ void collections(std::function<void(const CollectionListResultWrapper&)> ok, Err
 void collectionVideos(uint64_t id,
                       std::function<void(const CollectionVideoListResultWrapper&)> ok, Err err) {
     BilibiliClient::get_collection_video_list(
-        (int)id, 1, 20, 1,
+        (uint64_t)id, 1, 20, 1,
         [ok](CollectionVideoListResultWrapper r) {
             if (ok) ok(r);
         },

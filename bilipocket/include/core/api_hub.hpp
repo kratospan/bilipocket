@@ -18,7 +18,7 @@
 namespace bp {
 namespace api {
 
-using Err = std::function<void(const std::string&)>;
+using Err = std::function<void(const std::string&, int)>;
 
 // 登录
 void loginQr(std::function<void(const std::string& url, const std::string& key)> ok, Err err);
@@ -33,7 +33,6 @@ void hotsAll(int index, int num,
 
 // 动态
 void dynamicVideos(int page, std::function<void(const bilibili::DynamicVideoListResult&)> ok, Err err);
-void dynamicDetail(const std::string& id, Err err);
 
 // 搜索
 void searchVideo(const std::string& key,

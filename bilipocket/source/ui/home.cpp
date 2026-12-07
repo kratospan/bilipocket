@@ -65,7 +65,7 @@ void HomeActivity::loadRecommend() {
                 col = (col + 1) % 4;
             }
         });
-    }, [this](const std::string& e) {
+    }, [this](const std::string& e, int) {
         brls::sync([this, e]() {
             if (!listBox) return;
             if (statusLabel)
