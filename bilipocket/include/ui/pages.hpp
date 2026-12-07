@@ -65,7 +65,6 @@ private:
 
 class SearchActivity : public brls::Activity {
 public:
-    BRLS_NO_COPY(SearchActivity)
     SearchActivity() = default;
     explicit SearchActivity(std::string key) : preset(std::move(key)) {}
     brls::View* createContentView() override;

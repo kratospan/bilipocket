@@ -19,7 +19,7 @@ static Label* mkLabel(const std::string& text, float size, NVGcolor color) {
     return l;
 }
 
-static Box* rowBox() {
+static Box* pagesRowBox() {
     auto* row = new Box(Axis::ROW);
     row->setWidthPercentage(100);
     row->setJustifyContent(JustifyContent::SPACE_BETWEEN);
@@ -41,7 +41,7 @@ View* PartitionActivity::createContentView() {
     const char* names[] = {"动画", "番剧", "国创", "电影", "电视剧", "综艺", "纪录片", "游戏",
                            "鬼畜", "音乐", "舞蹈", "科技", "生活", "美食", "动物", "健身"};
     for (int r = 0; r < 4; r++) {
-        auto* line = rowBox();
+        auto* line = pagesRowBox();
         for (int c = 0; c < 4; c++) {
             int i = r * 4 + c;
             auto* cell = new Box(Axis::ROW);
@@ -371,7 +371,7 @@ void SearchActivity::doSearch(const std::string& key) {
             Box* row = nullptr;
             for (auto& v : items) {
                 if (col == 0) {
-                    row = rowBox();
+                    row = pagesRowBox();
                     listBox->addView(row);
                 }
                 row->addView(makeVideoCard(v.cover, v.title, std::to_string(v.play) + " 播放", v.bvid));
