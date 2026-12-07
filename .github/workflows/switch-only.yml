@@ -2,7 +2,7 @@ name: Build wiliwili Switch
 
 on:
   push:
-    branches: [ wiliwili ]
+    branches: [ wiliwili, new-bilipocket ]
   workflow_dispatch:
 
 permissions:
