@@ -9,14 +9,12 @@ namespace bp {
 
 class PartitionActivity : public brls::Activity {
 public:
-    BRLS_NO_COPY(PartitionActivity)
     PartitionActivity() = default;
     brls::View* createContentView() override;
 };
 
 class DynamicActivity : public brls::Activity {
 public:
-    BRLS_NO_COPY(DynamicActivity)
     DynamicActivity() = default;
     brls::View* createContentView() override;
 
@@ -29,7 +27,6 @@ private:
 
 class FavoritesActivity : public brls::Activity {
 public:
-    BRLS_NO_COPY(FavoritesActivity)
     FavoritesActivity() = default;
     brls::View* createContentView() override;
 
@@ -41,7 +38,6 @@ private:
 
 class HistoryActivity : public brls::Activity {
 public:
-    BRLS_NO_COPY(HistoryActivity)
     HistoryActivity() = default;
     brls::View* createContentView() override;
 
@@ -53,7 +49,6 @@ private:
 
 class MeActivity : public brls::Activity {
 public:
-    BRLS_NO_COPY(MeActivity)
     MeActivity() = default;
     brls::View* createContentView() override;
 
