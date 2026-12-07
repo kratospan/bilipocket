@@ -1,5 +1,5 @@
 #pragma once
-#include <borealis/core/activity.hpp>
+#include <borealis.hpp>
 
 namespace bp {
 class HomeActivity : public brls::Activity {

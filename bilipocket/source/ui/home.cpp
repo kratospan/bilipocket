@@ -1,8 +1,6 @@
 #include "ui/home.hpp"
 
-#include <borealis/core/application.hpp>
-#include <borealis/views/box.hpp>
-#include <borealis/views/label.hpp>
+#include <borealis.hpp>
 
 using namespace brls;
 
