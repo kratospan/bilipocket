@@ -1,6 +1,6 @@
 #include <borealis/core/thread.hpp>
 #include "ui/pages.hpp"
-#include "view/qr_image.hpp"
+#include "ui/qr_helper.hpp"
 
 #include <borealis.hpp>
 #include <string>
@@ -227,15 +227,11 @@ View* MeActivity::createContentView() {
             brls::sync([this, url, key]() {
                 loginKey = key;
                 if (!qr) {
-                    qr = new QRImage();
-                    qr->setWidth(200);
-                    qr->setHeight(200);
+                    qr = qrCreate(200);
                     qr->setMarginTop(16);
-                    qr->setQRMainColor(nvgRGB(0, 0, 0));
-                    qr->setQRBackgroundColor(nvgRGB(0xFF, 0xFF, 0xFF));
                     if (infoBox) infoBox->addView(qr);
                 }
-                qr->setImageFromQRContent(url);
+                qrSet(qr, url);
                 if (status) status->setText("请使用「哔哩哔哩」客户端扫码登录");
                 if (!polling) {
                     polling = true;
@@ -321,7 +317,7 @@ void MeActivity::startPoll() {
             if (!polling) return;
             if (info == (int)bilibili::LoginInfo::SUCCESS) {
                 polling = false;
-                if (qr) qr->setImageFromQRContent("");
+                if (qr) qrSet(qr, "");
                 if (status) status->setText("登录成功，正在读取账号信息…");
                 load();
                 return;
@@ -332,7 +328,7 @@ void MeActivity::startPoll() {
                 if (status) status->setText("已在手机确认，正在登录…");
             } else {
                 polling = false;
-                if (qr) qr->setImageFromQRContent("");
+                if (qr) qrSet(qr, "");
                 if (status) status->setText("二维码已失效，请点「获取登录二维码」重试");
                 return;
             }
