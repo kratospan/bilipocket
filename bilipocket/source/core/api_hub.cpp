@@ -1,9 +1,38 @@
 #include "core/api_hub.hpp"
 
+#include <nlohmann/json.hpp>
+
+#include "bilibili/util/http.hpp"
+
 namespace bp {
 namespace api {
 
 using namespace bilibili;
+
+// 分区视频流：/x/web-interface/dynamic/region?rid=&pn=&ps=
+class RegionFeedWrapper {
+public:
+    std::vector<RegionVideo> archives;
+};
+
+inline void from_json(const nlohmann::json& j, RegionVideo& v) {
+    if (j.contains("bvid") && j.at("bvid").is_string()) j.at("bvid").get_to(v.bvid);
+    if (j.contains("cid") && j.at("cid").is_number()) j.at("cid").get_to(v.cid);
+    if (j.contains("pic") && j.at("pic").is_string()) j.at("pic").get_to(v.pic);
+    if (j.contains("title") && j.at("title").is_string()) j.at("title").get_to(v.title);
+    if (j.contains("duration") && j.at("duration").is_number()) j.at("duration").get_to(v.duration);
+    if (j.contains("owner") && j.at("owner").is_object()) j.at("owner").get_to(v.owner);
+    if (j.contains("stat") && j.at("stat").is_object()) {
+        if (j.at("stat").contains("view") && j.at("stat").at("view").is_number())
+            j.at("stat").at("view").get_to(v.stat.view);
+        if (j.at("stat").contains("danmaku") && j.at("stat").at("danmaku").is_number())
+            j.at("stat").at("danmaku").get_to(v.stat.danmaku);
+    }
+}
+
+inline void from_json(const nlohmann::json& j, RegionFeedWrapper& w) {
+    if (j.contains("archives") && j.at("archives").is_array()) j.at("archives").get_to(w.archives);
+}
 
 static bilibili::ErrorCallback wrap(Err err) {
     return [err](const std::string& e, int code) {
@@ -141,6 +170,19 @@ void comments(const std::string& oid, int next,
         oid, next, 3, 1,
         [ok](VideoCommentResultWrapper r) {
             if (ok) ok(r);
+        },
+        wrap(err));
+}
+
+void regionFeed(int rid, int pn, std::function<void(const RegionVideoList&)> ok, Err err) {
+    HTTP::getResultWithWbiAsync<RegionFeedWrapper>(
+        "https://api.bilibili.com/x/web-interface/dynamic/region",
+        {{"rid", std::to_string(rid)},
+         {"pn", std::to_string(pn)},
+         {"ps", "20"},
+         {"web_location", "333.1007"}},
+        [ok](const RegionFeedWrapper& w) {
+            if (ok) ok(w.archives);
         },
         wrap(err));
 }

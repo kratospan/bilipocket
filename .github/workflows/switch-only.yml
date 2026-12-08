@@ -10,7 +10,7 @@ permissions:
 
 env:
   APP_NAME: BiliPocket
-  APP_VERSION: 2.1.0
+  APP_VERSION: 2.1.1
 
 jobs:
   build-switch:
@@ -21,6 +21,9 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
+
+      - name: Patch borealis (竖屏支持)
+        run: git apply --directory=library/borealis .github/patches/borealis-portrait.patch
 
       - name: Build Nro (deko3d)
         run: |

@@ -26,7 +26,7 @@ static std::string fmtCount(int v) {
 static Box* rowBox() {
     auto* row = new Box(Axis::ROW);
     row->setWidthPercentage(100);
-    row->setJustifyContent(JustifyContent::SPACE_BETWEEN);
+    row->setJustifyContent(JustifyContent::FLEX_START);
     return row;
 }
 
@@ -36,55 +36,77 @@ static bool isPlayable(const bilibili::RecommendVideoResult& v) {
 }
 
 View* HomeActivity::createContentView() {
-    listBox  = nullptr;
-    lastRow  = nullptr;
-    colIndex = 0;
+    listBox     = nullptr;
+    lastRow     = nullptr;
+    colIndex    = 0;
+    statusLabel = nullptr;
+    moreLabel   = nullptr;
 
     View* scroller = makeScrollingGrid(&listBox);
 
     statusLabel = new Label();
     statusLabel->setText("正在加载推荐…");
-    statusLabel->setFontSize(16);
+    statusLabel->setFontSize(portraitMode() ? P(19) : S(15));
     statusLabel->setTextColor(palette::textWeak);
     listBox->addView(statusLabel);
 
     loadMoreRow = new Box(Axis::ROW);
     loadMoreRow->setWidthPercentage(100);
     loadMoreRow->setJustifyContent(JustifyContent::CENTER);
-    loadMoreRow->setMarginTop(4);
-    loadMoreRow->setMarginBottom(18);
+    loadMoreRow->setMarginTop(S(6));
+    loadMoreRow->setMarginBottom(S(18));
 
-    auto* moreBtn = new Box();
-    moreBtn->setWidth(190);
-    moreBtn->setHeight(52);
-    moreBtn->setCornerRadius(26);
-    moreBtn->setBackgroundColor(palette::chip);
+    auto* moreBtn = new FocusBox();
+    moreBtn->setWidth(portraitMode() ? P(260) : S(160));
+    moreBtn->setHeight(portraitMode() ? P(72) : S(44));
+    moreBtn->setCornerRadius(S(22));
+    moreBtn->setBackgroundColor(palette::card);
     moreBtn->setJustifyContent(JustifyContent::CENTER);
     moreBtn->setAlignItems(AlignItems::CENTER);
     moreBtn->setFocusable(true);
+    focusBorder(moreBtn);
     moreLabel = new Label();
     moreLabel->setText("加载更多");
-    moreLabel->setFontSize(16);
-    moreLabel->setTextColor(palette::text);
+    moreLabel->setFontSize(portraitMode() ? P(19) : S(14));
+    moreLabel->setTextColor(palette::textWeak);
     moreBtn->addView(moreLabel);
-    moreBtn->registerClickAction([this](View*) {
-        loadRecommend();
-        return true;
-    });
+    moreBtn->onFocusChange = [this](bool on) {
+        if (moreLabel) moreLabel->setTextColor(on ? palette::brand : palette::textWeak);
+    };
+    click(moreBtn, [this]() { loadRecommend(); });
     loadMoreRow->addView(moreBtn);
 
     if (!requested) {
         requested = true;
         page      = 1;
         loadRecommend();
+    } else if (!cache.empty()) {
+        listBox->clearViews();
+        statusLabel = nullptr;
+        colIndex    = 0;
+        renderItems();
     }
     return makeShell(0, scroller, "推荐");
 }
 
+void HomeActivity::renderItems() {
+    if (!listBox) return;
+    for (auto& v : cache) {
+        if (!isPlayable(v)) continue;
+        if (colIndex == 0) {
+            lastRow = rowBox();
+            listBox->addView(lastRow);
+        }
+        lastRow->addView(
+            makeVideoCard(v.pic, v.title, v.owner.name + " · " + fmtCount(v.stat.view) + " 播放", v.bvid));
+        colIndex = (colIndex + 1) % gridCols();
+    }
+}
+
 void HomeActivity::loadRecommend() {
     if (loading) return;
-    loading = true;
     if (page > 1 && moreLabel) moreLabel->setText("加载中…");
+    loading = true;
 
     api::recommend(page, 24, [this](const bilibili::RecommendVideoListResult& items) {
         brls::sync([this, items]() {
@@ -95,19 +117,14 @@ void HomeActivity::loadRecommend() {
                 statusLabel = nullptr;
                 lastRow     = nullptr;
                 colIndex    = 0;
+                cache.clear();
             }
             if (loadMoreRow) listBox->removeView(loadMoreRow, false);
 
-            for (auto& v : items) {
-                if (!isPlayable(v)) continue;
-                if (colIndex == 0) {
-                    lastRow = rowBox();
-                    listBox->addView(lastRow);
-                }
-                lastRow->addView(makeVideoCard(
-                    v.pic, v.title, v.owner.name + " · " + fmtCount(v.stat.view) + " 播放", v.bvid));
-                colIndex = (colIndex + 1) % 4;
-            }
+            for (auto& v : items)
+                if (isPlayable(v)) cache.push_back(v);
+
+            renderItems();
             page++;
             if (loadMoreRow) {
                 if (moreLabel) moreLabel->setText("加载更多");

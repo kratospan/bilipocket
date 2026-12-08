@@ -3,6 +3,7 @@
 // 页面只调用 bp::api::*，不再各页面各自拼 BilibiliClient。
 #include <functional>
 #include <string>
+#include <vector>
 
 #include "bilibili.h"
 #include "bilibili/result/home_result.h"
@@ -30,6 +31,21 @@ void recommend(int index, int num,
                std::function<void(const bilibili::RecommendVideoListResult&)> ok, Err err);
 void hotsAll(int index, int num,
              std::function<void(const bilibili::HotsAllVideoListResult&)> ok, Err err);
+
+// 分区视频流（真分区数据，不是搜索）
+class RegionVideo {
+public:
+    std::string bvid;
+    uint64_t cid = 0;
+    std::string pic;
+    std::string title;
+    int duration = 0;
+    bilibili::UserSimpleResult owner;
+    bilibili::VideoSimpleStateResult stat;
+};
+typedef std::vector<RegionVideo> RegionVideoList;
+
+void regionFeed(int rid, int pn, std::function<void(const RegionVideoList&)> ok, Err err);
 
 // 动态
 void dynamicVideos(int page, std::function<void(const bilibili::DynamicVideoListResult&)> ok, Err err);

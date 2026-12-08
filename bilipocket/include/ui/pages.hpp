@@ -7,15 +7,39 @@
 
 namespace bp {
 
-class PartitionActivity : public brls::Activity {
+class SettingsActivity;
+
+// 所有页面基类：横竖屏切换 / 缩放切换时就地重建内容
+class Page : public brls::Activity {
 public:
-    PartitionActivity() = default;
+    void reloadContent() { setContentView(createContentView()); }
+    brls::View* createContentView() override { return nullptr; }
+};
+
+// 分区宫格
+class PartitionActivity : public Page {
+public:
     brls::View* createContentView() override;
 };
 
-class DynamicActivity : public brls::Activity {
+// 单个分区的视频流：真正调 /x/web-interface/dynamic/region
+class RegionActivity : public Page {
 public:
-    DynamicActivity() = default;
+    RegionActivity(std::string name, int rid) : name(std::move(name)), rid(rid) {}
+    brls::View* createContentView() override;
+
+private:
+    void load(int pn);
+    std::string name;
+    int rid;
+    int page    = 1;
+    bool loading = false;
+    brls::Box* listBox  = nullptr;
+    brls::Label* status = nullptr;
+};
+
+class DynamicActivity : public Page {
+public:
     brls::View* createContentView() override;
 
 private:
@@ -25,9 +49,8 @@ private:
     int page            = 1;
 };
 
-class FavoritesActivity : public brls::Activity {
+class FavoritesActivity : public Page {
 public:
-    FavoritesActivity() = default;
     brls::View* createContentView() override;
 
 private:
@@ -36,9 +59,8 @@ private:
     brls::Label* status = nullptr;
 };
 
-class HistoryActivity : public brls::Activity {
+class HistoryActivity : public Page {
 public:
-    HistoryActivity() = default;
     brls::View* createContentView() override;
 
 private:
@@ -47,25 +69,24 @@ private:
     brls::Label* status = nullptr;
 };
 
-class MeActivity : public brls::Activity {
+class MeActivity : public Page {
 public:
-    MeActivity() = default;
     brls::View* createContentView() override;
 
 private:
     void load();
     void startPoll();
     void openLoginDialog();
-    brls::Box* infoBox      = nullptr;
-    brls::Label* status     = nullptr;
-    brls::View* qr          = nullptr;
-    brls::Label* loginStatus = nullptr;
-    brls::Dialog* dialog    = nullptr;
+    void refreshQr();
+    brls::Box* infoBox       = nullptr;
+    brls::Label* status      = nullptr;
+    brls::View* qr           = nullptr;
+    brls::Dialog* dialog     = nullptr;
     std::string loginKey;
     bool polling = false;
 };
 
-class SearchActivity : public brls::Activity {
+class SearchActivity : public Page {
 public:
     SearchActivity() = default;
     explicit SearchActivity(std::string key) : preset(std::move(key)) {}

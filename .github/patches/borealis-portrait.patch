@@ -1,0 +1,119 @@
+diff --git a/library/include/borealis/core/application.hpp b/library/include/borealis/core/application.hpp
+index cfff62b..2722165 100644
+--- a/library/include/borealis/core/application.hpp
++++ b/library/include/borealis/core/application.hpp
+@@ -101,6 +101,11 @@ class Application
+      */
+     static void setWindowSize(int width, int height);
+ 
++    // 竖屏：内容按 720×1280 排版，绘制时整体旋转 90°，触摸坐标同步旋转
++    static void setUIPortrait(bool enabled);
++    static bool isUIPortrait();
++    inline static bool uiPortrait = false;
++
+     /**
+      * Called by the video context when the content window is Repositioned
+      */
+diff --git a/library/lib/core/application.cpp b/library/lib/core/application.cpp
+index a45103d..95dfa4d 100644
+--- a/library/lib/core/application.cpp
++++ b/library/lib/core/application.cpp
+@@ -302,6 +302,14 @@ void Application::processInput()
+         if (i.phase == TouchPhase::NONE)
+             continue;
+ 
++        if (Application::uiPortrait)
++        {
++            // 屏幕坐标 → 竖屏逻辑坐标
++            float px = i.position.x, py = i.position.y;
++            i.position.x = py;
++            i.position.y = (float)Application::windowWidth - px;
++        }
++
+         auto old = std::find_if(std::begin(rawTouch), std::end(rawTouch), [&i](RawTouchState touch)
+             { return touch.fingerId == i.fingerId; });
+ 
+@@ -347,6 +355,16 @@ void Application::processInput()
+ 
+     MouseState mouseState = InputManager::computeMouseState(rawMouse, currentMouseState);
+ 
++    if (Application::uiPortrait)
++    {
++        float px = mouseState.position.x, py = mouseState.position.y;
++        mouseState.position.x = py;
++        mouseState.position.y = (float)Application::windowWidth - px;
++        float ox = mouseState.offset.x, oy = mouseState.offset.y;
++        mouseState.offset.x = oy;
++        mouseState.offset.y = -ox;
++    }
++
+     if (mouseState.offset.x != 0 || mouseState.offset.y != 0 || mouseState.scroll.x != 0 || mouseState.scroll.y != 0 || mouseState.leftButton != TouchPhase::NONE || mouseState.middleButton != TouchPhase::NONE || mouseState.rightButton != TouchPhase::NONE)
+     {
+         Application::setInputType(InputType::TOUCH);
+@@ -763,6 +781,14 @@ void Application::frame()
+     nvgBeginFrame(frameContext.vg, Application::windowWidth, Application::windowHeight, scaleFactor);
+     nvgScale(frameContext.vg, Application::windowScale, Application::windowScale);
+ 
++    bool portrait = Application::uiPortrait;
++    if (portrait)
++    {
++        nvgSave(frameContext.vg);
++        nvgTranslate(frameContext.vg, (float)Application::windowWidth, 0.0f);
++        nvgRotate(frameContext.vg, NVG_PI / 2.0f);
++    }
++
+     std::vector<View*> viewsToDraw;
+ 
+     // Draw all activities in the stack
+@@ -806,6 +832,9 @@ void Application::frame()
+         debugLayer->frame(&frameContext);
+     }
+ 
++    if (portrait)
++        nvgRestore(frameContext.vg);
++
+     // End frame
+     nvgResetTransform(Application::getNVGContext()); // scale
+     nvgEndFrame(Application::getNVGContext());
+@@ -1169,10 +1198,20 @@ void Application::setWindowSize(int width, int height)
+     Application::windowWidth  = width;
+     Application::windowHeight = height;
+ 
+-    // Rescale UI
+-    Application::windowScale   = (float)width / (float)ORIGINAL_WINDOW_WIDTH;
+-    Application::contentWidth  = (float)ORIGINAL_WINDOW_WIDTH;
+-    Application::contentHeight = std::ceil((float)height / Application::windowScale);
++    if (Application::uiPortrait)
++    {
++        // 竖屏：逻辑画布 720×1280，绘制时旋转 90° 铺满横屏
++        Application::windowScale   = 1.0f;
++        Application::contentWidth  = (float)height;   // 720
++        Application::contentHeight = (float)width;    // 1280
++    }
++    else
++    {
++        // Rescale UI
++        Application::windowScale   = (float)width / (float)ORIGINAL_WINDOW_WIDTH;
++        Application::contentWidth  = (float)ORIGINAL_WINDOW_WIDTH;
++        Application::contentHeight = std::ceil((float)height / Application::windowScale);
++    }
+ 
+     for (Activity* activity : Application::activitiesStack)
+         activity->onWindowSizeChanged();
+@@ -1180,6 +1219,16 @@ void Application::setWindowSize(int width, int height)
+     brls::Application::setActiveEvent(true);
+ }
+ 
++void Application::setUIPortrait(bool enabled)
++{
++    if (Application::uiPortrait == enabled)
++        return;
++    Application::uiPortrait = enabled;
++    Application::setWindowSize((int)Application::windowWidth, (int)Application::windowHeight);
++}
++
++bool Application::isUIPortrait() { return Application::uiPortrait; }
++
+ void Application::onWindowResized(int width, int height)
+ {
+     // Trigger event when Window size is stable
