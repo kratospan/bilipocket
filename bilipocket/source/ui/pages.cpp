@@ -1,6 +1,8 @@
 #include <borealis/core/thread.hpp>
 #include "ui/pages.hpp"
 #include "ui/qr_helper.hpp"
+#include "ui/ui_kit.hpp"
+#include "activity/setting_activity.hpp"
 
 #include <borealis.hpp>
 #include <string>
@@ -29,6 +31,14 @@ static Box* pagesRowBox() {
 }
 
 // ================= 分区 =================
+static const char* kPartIcon[] = {
+    "svg/widget-favorite.svg",     "svg/play-circle-video.svg", "svg/widget-up.svg",
+    "svg/widget-video-play-count.svg", "svg/ico-home.svg",      "svg/ico-dynamic.svg",
+    "svg/setting_about.svg",       "svg/setting_tools.svg",     "svg/ico-space.svg",
+    "svg/widget-coin.svg",         "svg/ico-woman.svg",         "svg/setting_ui.svg",
+    "svg/ico-mine.svg",            "svg/widget-time.svg",       "svg/ico-man.svg",
+    "svg/widget-people.svg"};
+
 View* PartitionActivity::createContentView() {
     auto* scroll = new ScrollingFrame();
     scroll->setWidthPercentage(100);
@@ -48,23 +58,26 @@ View* PartitionActivity::createContentView() {
             int i = r * 4 + c;
             auto* cell = new Box(Axis::ROW);
             cell->setWidthPercentage(23.5);
-            cell->setHeight(112);
-            cell->setCornerRadius(12);
-            cell->setBackgroundColor(nvgRGB(0x23, 0x24, 0x27));
+            cell->setHeight(104);
+            cell->setCornerRadius(14);
+            cell->setBackgroundColor(palette::card);
             cell->setAlignItems(AlignItems::CENTER);
-            cell->setPaddingLeft(18);
-            cell->setMarginBottom(16);
+            cell->setPaddingLeft(16);
+            cell->setMarginBottom(14);
             cell->setFocusable(true);
 
-            auto* circle = new Box();
-            circle->setWidth(44);
-            circle->setHeight(44);
-            circle->setCornerRadius(22);
-            circle->setBackgroundColor(nvgRGB(0x3A, 0x2F, 0x35));
-            cell->addView(circle);
+            auto* holder = new Box();
+            holder->setWidth(46);
+            holder->setHeight(46);
+            holder->setCornerRadius(23);
+            holder->setBackgroundColor(nvgRGB(0x2A, 0x2B, 0x30));
+            holder->setJustifyContent(JustifyContent::CENTER);
+            holder->setAlignItems(AlignItems::CENTER);
+            holder->addView(icon(kPartIcon[i], 26));
+            cell->addView(holder);
 
-            auto* name = mkLabel(names[i], 18, nvgRGB(0xE7, 0xE7, 0xE9));
-            name->setMarginLeft(14);
+            auto* name = mkLabel(names[i], 17, palette::text);
+            name->setMarginLeft(12);
             cell->addView(name);
 
             std::string key = names[i];
@@ -156,7 +169,7 @@ View* HistoryActivity::createContentView() {
     status->setMarginTop(6);
     listBox->addView(status);
     load();
-    return makeShell(4, scroller);
+    return makeShell(4, scroller, "历史记录");
 }
 
 void HistoryActivity::load() {
@@ -184,128 +197,183 @@ void HistoryActivity::load() {
 }
 
 // ================= 我的 / 登录 =================
+static View* meEntry(const char* iconRes, const std::string& text, std::function<void()> onClick) {
+    auto* row = new Box(Axis::ROW);
+    row->setWidthPercentage(100);
+    row->setHeight(62);
+    row->setCornerRadius(12);
+    row->setBackgroundColor(palette::card);
+    row->setMarginBottom(10);
+    row->setAlignItems(AlignItems::CENTER);
+    row->setPaddingLeft(18);
+    row->setPaddingRight(18);
+    row->setFocusable(true);
+    row->addView(icon(iconRes, 22));
+    auto* l = new Label();
+    l->setText(text);
+    l->setFontSize(16);
+    l->setTextColor(palette::text);
+    l->setMarginLeft(14);
+    row->addView(l);
+    row->registerClickAction([onClick](View*) {
+        onClick();
+        return true;
+    });
+    return row;
+}
+
 View* MeActivity::createContentView() {
+    auto* scroll = new ScrollingFrame();
+    scroll->setWidthPercentage(100);
+    scroll->setHeightPercentage(100);
+
     auto* col = new Box(Axis::COLUMN);
     col->setWidthPercentage(100);
-    col->setHeightPercentage(100);
-    col->setPaddingTop(20);
+    col->setPaddingTop(18);
     col->setPaddingLeft(12);
     col->setPaddingRight(16);
+    scroll->setContentView(col);
 
-    auto* card = new Box(Axis::COLUMN);
-    card->setWidthPercentage(100);
-    card->setHeight(200);
-    card->setCornerRadius(16);
-    card->setBackgroundColor(nvgRGB(0x23, 0x24, 0x27));
-    card->setPaddingLeft(24);
-    card->setPaddingTop(22);
-
-    infoBox = new Box(Axis::COLUMN);
+    infoBox = new Box(Axis::ROW);
     infoBox->setWidthPercentage(100);
-    infoBox->addView(mkLabel("未登录", 22, nvgRGB(0xE7, 0xE7, 0xE9)));
-    auto* tip = mkLabel("登录后可同步收藏、历史与关注", 14, nvgRGB(0x94, 0x99, 0xA0));
-    tip->setMarginTop(8);
-    infoBox->addView(tip);
-    card->addView(infoBox);
+    infoBox->setHeight(118);
+    infoBox->setCornerRadius(14);
+    infoBox->setBackgroundColor(palette::card);
+    infoBox->setPaddingLeft(22);
+    infoBox->setPaddingRight(22);
+    infoBox->setAlignItems(AlignItems::CENTER);
+    col->addView(infoBox);
 
-    auto* actions = new Box(Axis::ROW);
-    actions->setMarginTop(20);
-    actions->setWidthPercentage(100);
+    auto* section = mkLabel("我的功能", 18, palette::text);
+    section->setMarginTop(20);
+    section->setMarginBottom(10);
+    col->addView(section);
 
-    auto* qrBtn = new Box();
-    qrBtn->setWidth(150);
-    qrBtn->setHeight(44);
-    qrBtn->setCornerRadius(22);
-    qrBtn->setBackgroundColor(nvgRGB(0xFB, 0x72, 0x99));
-    qrBtn->setJustifyContent(JustifyContent::CENTER);
-    qrBtn->setAlignItems(AlignItems::CENTER);
-    qrBtn->setFocusable(true);
-    qrBtn->addView(mkLabel("获取登录二维码", 15, nvgRGB(0xFF, 0xFF, 0xFF)));
-    qrBtn->registerClickAction([this](View*) {
-        if (status) status->setText("正在获取二维码…");
-        api::loginQr([this](const std::string& url, const std::string& key) {
-            brls::sync([this, url, key]() {
-                loginKey = key;
-                if (!qr) {
-                    qr = qrCreate(200);
-                    qr->setMarginTop(16);
-                    if (infoBox) infoBox->addView(qr);
-                }
-                qrSet(qr, url);
-                if (status) status->setText("请使用「哔哩哔哩」客户端扫码登录");
-                if (!polling) {
-                    polling = true;
-                    startPoll();
-                }
-            });
-        }, [this](const std::string& e, int) {
-            brls::sync([this, e]() {
-                if (status) status->setText("获取二维码失败：" + e);
-            });
-        });
-        return true;
-    });
-    actions->addView(qrBtn);
+    col->addView(meEntry("svg/widget-history.svg", "历史记录", []() {
+        Application::pushActivity(new HistoryActivity());
+    }));
+    col->addView(meEntry("svg/widget-favorite.svg", "我的收藏", []() {
+        Application::pushActivity(new FavoritesActivity());
+    }));
+    col->addView(meEntry("svg/widget-time.svg", "稍后再看", []() {
+        Application::pushActivity(new FavoritesActivity());
+    }));
+    col->addView(meEntry("svg/header-search.svg", "搜索视频 / UP主", []() {
+        Application::pushActivity(new SearchActivity());
+    }));
+    col->addView(meEntry("svg/ico-setting.svg", "设置", []() {
+        Application::pushActivity(new SettingActivity());
+    }));
 
-    auto* pollBtn = new Box();
-    pollBtn->setWidth(150);
-    pollBtn->setHeight(44);
-    pollBtn->setCornerRadius(22);
-    pollBtn->setBackgroundColor(nvgRGB(0x1F, 0x20, 0x22));
-    pollBtn->setJustifyContent(JustifyContent::CENTER);
-    pollBtn->setAlignItems(AlignItems::CENTER);
-    pollBtn->setMarginLeft(14);
-    pollBtn->setFocusable(true);
-    pollBtn->addView(mkLabel("刷新登录状态", 15, nvgRGB(0xE7, 0xE7, 0xE9)));
-    pollBtn->registerClickAction([this](View*) {
-        if (status) status->setText("检查登录状态…");
-        api::myInfo([this](const bilibili::UserResult& u) {
-            brls::sync([this, u]() {
-                if (!infoBox) return;
-                infoBox->clearViews();
-                infoBox->addView(mkLabel(u.name, 22, nvgRGB(0xE7, 0xE7, 0xE9)));
-                auto* s = mkLabel("关注 " + std::to_string(u.following) + " · 粉丝 " +
-                                      std::to_string(u.follower) + " · 硬币 " +
-                                      std::to_string((int)u.coins),
-                                  14, nvgRGB(0x94, 0x99, 0xA0));
-                s->setMarginTop(8);
-                infoBox->addView(s);
-                if (status) status->setText("已登录");
-            });
-        }, [this](const std::string& e, int) {
-            brls::sync([this, e]() {
-                if (status) status->setText("未登录：" + e);
-            });
-        });
-        return true;
-    });
-    actions->addView(pollBtn);
-    card->addView(actions);
-    col->addView(card);
-
-    status = mkLabel("未登录状态下，收藏 / 历史接口会返回空", 14, nvgRGB(0x94, 0x99, 0xA0));
-    status->setMarginTop(16);
+    status = mkLabel("", 13, palette::textWeak);
+    status->setMarginTop(4);
     col->addView(status);
 
     load();
-    return makeShell(4, col);
+    return makeShell(4, scroll, "我的");
 }
 
 void MeActivity::load() {
     api::myInfo([this](const bilibili::UserResult& u) {
         brls::sync([this, u]() {
             if (!infoBox) return;
+            setCachedUserName(u.name);
+            refreshLoginButton();
             infoBox->clearViews();
-            infoBox->addView(mkLabel(u.name, 22, nvgRGB(0xE7, 0xE7, 0xE9)));
+
+            auto* face = new Image();
+            face->setWidth(76);
+            face->setHeight(76);
+            face->setCornerRadius(38);
+            face->setBackgroundColor(nvgRGB(0x2A, 0x2B, 0x30));
+            if (!u.face.empty()) ImageHelper::with(face)->load(u.face + ImageHelper::face_ext);
+            infoBox->addView(face);
+
+            auto* info = new Box(Axis::COLUMN);
+            info->setGrow(1);
+            info->setMarginLeft(18);
+            info->addView(mkLabel(u.name, 22, palette::text));
             auto* s = mkLabel("关注 " + std::to_string(u.following) + " · 粉丝 " +
-                                  std::to_string(u.follower), 14, nvgRGB(0x94, 0x99, 0xA0));
+                                  std::to_string(u.follower) + " · 硬币 " + std::to_string((int)u.coins),
+                              14, palette::textWeak);
             s->setMarginTop(8);
-            infoBox->addView(s);
-            if (status) status->setText("已登录");
+            info->addView(s);
+            infoBox->addView(info);
+
+            if (status) status->setText("");
         });
     }, [this](const std::string&, int) {
         brls::sync([this]() {
-            if (status) status->setText("未登录状态下，收藏 / 历史接口会返回空");
+            if (!infoBox) return;
+            infoBox->clearViews();
+
+            auto* info = new Box(Axis::COLUMN);
+            info->setGrow(1);
+            info->addView(mkLabel("未登录", 22, palette::text));
+            auto* s = mkLabel("登录后同步收藏、历史与关注", 14, palette::textWeak);
+            s->setMarginTop(8);
+            info->addView(s);
+            infoBox->addView(info);
+
+            auto* btn = new Box();
+            btn->setWidth(140);
+            btn->setHeight(44);
+            btn->setCornerRadius(22);
+            btn->setBackgroundColor(palette::brand);
+            btn->setJustifyContent(JustifyContent::CENTER);
+            btn->setAlignItems(AlignItems::CENTER);
+            btn->setFocusable(true);
+            btn->addView(mkLabel("扫码登录", 15, nvgRGB(0xFF, 0xFF, 0xFF)));
+            btn->registerClickAction([this](View*) {
+                openLoginDialog();
+                return true;
+            });
+            infoBox->addView(btn);
+        });
+    });
+}
+
+void MeActivity::openLoginDialog() {
+    if (polling) return;
+
+    auto* box = new Box(Axis::COLUMN);
+    box->setWidth(340);
+    box->setAlignItems(AlignItems::CENTER);
+    box->addView(mkLabel("扫描二维码登录", 20, palette::text));
+
+    auto* tip = mkLabel("请使用「哔哩哔哩」手机客户端扫码", 13, palette::textWeak);
+    tip->setMarginTop(8);
+    box->addView(tip);
+
+    qr = qrCreate(220);
+    qr->setMarginTop(18);
+    box->addView(qr);
+
+    loginStatus = mkLabel("正在获取二维码…", 13, palette::textWeak);
+    loginStatus->setMarginTop(12);
+    box->addView(loginStatus);
+
+    auto* dlg = new brls::Dialog(box);
+    dlg->addButton("取消", [this]() {
+        this->polling = false;
+        this->loginKey.clear();
+    });
+    dlg->setCancelable(false);
+    dialog = dlg;
+    dlg->open();
+
+    polling = true;
+    api::loginQr([this](const std::string& url, const std::string& key) {
+        brls::sync([this, url, key]() {
+            if (!polling) return;
+            loginKey = key;
+            qrSet(qr, url);
+            if (loginStatus) loginStatus->setText("等待扫码…");
+            startPoll();
+        });
+    }, [this](const std::string& e, int) {
+        brls::sync([this, e]() {
+            if (loginStatus) loginStatus->setText("获取二维码失败：" + e);
         });
     });
 }
@@ -317,19 +385,23 @@ void MeActivity::startPoll() {
             if (!polling) return;
             if (info == (int)bilibili::LoginInfo::SUCCESS) {
                 polling = false;
-                if (qr) qrSet(qr, "");
-                if (status) status->setText("登录成功，正在读取账号信息…");
+                if (loginStatus) loginStatus->setText("登录成功");
+                if (dialog) {
+                    dialog->close();
+                    dialog = nullptr;
+                }
+                qr = nullptr;
+                refreshLoginButton();
                 load();
                 return;
             }
             if (info == (int)bilibili::LoginInfo::NEED_SCAN) {
-                if (status) status->setText("请使用「哔哩哔哩」客户端扫码登录");
+                if (loginStatus) loginStatus->setText("等待扫码…");
             } else if (info == (int)bilibili::LoginInfo::NEED_CONFIRM) {
-                if (status) status->setText("已在手机确认，正在登录…");
+                if (loginStatus) loginStatus->setText("已在手机确认，正在登录…");
             } else {
                 polling = false;
-                if (qr) qrSet(qr, "");
-                if (status) status->setText("二维码已失效，请点「获取登录二维码」重试");
+                if (loginStatus) loginStatus->setText("二维码已失效，请关闭后重试");
                 return;
             }
             brls::Threading::delay(2000, [this]() { this->startPoll(); });
@@ -398,7 +470,7 @@ View* SearchActivity::createContentView() {
         keyword = preset;
         doSearch(preset);
     }
-    return makeShell(-1, col);
+    return makeShell(-1, col, "搜索");
 }
 
 void SearchActivity::doSearch(const std::string& key) {

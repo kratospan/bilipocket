@@ -210,12 +210,15 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
         CXX_STANDARD 17
         UNITY_BUILD ${BRLS_UNITY_BUILD}
 )
+# 配置/缓存目录按应用名隔离，避免和 wiliwili 共用 /config/wiliwili 里的 cookie
+target_compile_definitions(${PROJECT_NAME} PRIVATE APP_DIR_NAME="bilipocket")
 set_source_files_properties(
         wiliwili/source/utils/config_helper.cpp
         wiliwili/source/view/mpv_core.cpp
         wiliwili/source/activity/setting_activity.cpp
         wiliwili/source/activity/dlna_activity.cpp
         bilipocket/source/ui/qr_helper.cpp
+        bilipocket/source/ui/ui_kit.cpp
         PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 
 # building release file

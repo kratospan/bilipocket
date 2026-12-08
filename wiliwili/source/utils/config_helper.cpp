@@ -1128,13 +1128,17 @@ std::string ProgramConfig::getHomePath() {
 #endif
 }
 
+#ifndef APP_DIR_NAME
+#define APP_DIR_NAME "wiliwili"
+#endif
+
 std::string ProgramConfig::getConfigDir() {
 #ifdef __SWITCH__
-    return "/config/wiliwili";
+    return "/config/" APP_DIR_NAME;
 #elif defined(PS4)
-    return "/data/wiliwili";
+    return "/data/" APP_DIR_NAME;
 #elif defined(__PSV__)
-    return "ux0:/data/wiliwili";
+    return "ux0:/data/" APP_DIR_NAME;
 #elif defined(IOS)
     CFURLRef homeURL = CFCopyHomeDirectoryURL();
     if (homeURL != nullptr) {
@@ -1150,27 +1154,27 @@ std::string ProgramConfig::getConfigDir() {
     char currentPathBuffer[PATH_MAX];
     std::string currentPath = getcwd(currentPathBuffer, sizeof(currentPathBuffer));
 #ifdef _WIN32
-    return currentPath + "\\config\\wiliwili";
+    return currentPath + "\\config\\" APP_DIR_NAME;
 #else
-    return currentPath + "/config/wiliwili";
+    return currentPath + "/config/" APP_DIR_NAME;
 #endif /* _WIN32 */
 #else
 #ifdef __APPLE__
-    return std::string(getenv("HOME")) + "/Library/Application Support/wiliwili";
+    return std::string(getenv("HOME")) + "/Library/Application Support/" APP_DIR_NAME;
 #endif
 #ifdef __linux__
     std::string config = "";
     char* config_home  = getenv("XDG_CONFIG_HOME");
     if (config_home) config = std::string(config_home);
     if (config.empty()) config = std::string(getenv("HOME")) + "/.config";
-    return config + "/wiliwili";
+    return config + "/" APP_DIR_NAME;
 #endif
 #ifdef _WIN32
     WCHAR wpath[MAX_PATH];
     std::vector<char> lpath(MAX_PATH);
     SHGetSpecialFolderPathW(0, wpath, CSIDL_LOCAL_APPDATA, false);
     WideCharToMultiByte(CP_UTF8, 0, wpath, std::wcslen(wpath), lpath.data(), lpath.size(), nullptr, nullptr);
-    return std::string(lpath.data()) + "\\xfangfang\\wiliwili";
+    return std::string(lpath.data()) + "\\xfangfang\\" APP_DIR_NAME;
 #endif
 #endif /* _DEBUG */
 #endif /* __SWITCH__ */

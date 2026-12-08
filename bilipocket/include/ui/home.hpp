@@ -13,6 +13,12 @@ private:
 
     brls::Box* listBox       = nullptr;
     brls::Label* statusLabel = nullptr;
+    brls::Box* loadMoreRow   = nullptr;
+    brls::Label* moreLabel   = nullptr;
+    brls::Box* lastRow       = nullptr;
     bool requested           = false;
+    bool loading             = false;
+    int page                 = 1;
+    int colIndex             = 0;
 };
 }  // namespace bp

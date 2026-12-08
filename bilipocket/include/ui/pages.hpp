@@ -55,9 +55,12 @@ public:
 private:
     void load();
     void startPoll();
-    brls::Box* infoBox  = nullptr;
-    brls::Label* status = nullptr;
-    brls::View* qr      = nullptr;
+    void openLoginDialog();
+    brls::Box* infoBox      = nullptr;
+    brls::Label* status     = nullptr;
+    brls::View* qr          = nullptr;
+    brls::Label* loginStatus = nullptr;
+    brls::Dialog* dialog    = nullptr;
     std::string loginKey;
     bool polling = false;
 };

@@ -6,6 +6,7 @@
 
 #include "core/api_hub.hpp"
 #include "ui/shell.hpp"
+#include "ui/ui_kit.hpp"
 
 using namespace brls;
 
@@ -29,53 +30,98 @@ static Box* rowBox() {
     return row;
 }
 
+// 推荐流里夹着的广告 / 空条目：没有 bvid、没有标题、没有封面的一律不收
+static bool isPlayable(const bilibili::RecommendVideoResult& v) {
+    return !v.bvid.empty() && !v.title.empty() && !v.pic.empty();
+}
+
 View* HomeActivity::createContentView() {
-    listBox = nullptr;
+    listBox  = nullptr;
+    lastRow  = nullptr;
+    colIndex = 0;
+
     View* scroller = makeScrollingGrid(&listBox);
 
     statusLabel = new Label();
     statusLabel->setText("正在加载推荐…");
     statusLabel->setFontSize(16);
-    statusLabel->setTextColor(nvgRGB(0x94, 0x99, 0xA0));
+    statusLabel->setTextColor(palette::textWeak);
     listBox->addView(statusLabel);
+
+    loadMoreRow = new Box(Axis::ROW);
+    loadMoreRow->setWidthPercentage(100);
+    loadMoreRow->setJustifyContent(JustifyContent::CENTER);
+    loadMoreRow->setMarginTop(4);
+    loadMoreRow->setMarginBottom(18);
+
+    auto* moreBtn = new Box();
+    moreBtn->setWidth(190);
+    moreBtn->setHeight(52);
+    moreBtn->setCornerRadius(26);
+    moreBtn->setBackgroundColor(palette::chip);
+    moreBtn->setJustifyContent(JustifyContent::CENTER);
+    moreBtn->setAlignItems(AlignItems::CENTER);
+    moreBtn->setFocusable(true);
+    moreLabel = new Label();
+    moreLabel->setText("加载更多");
+    moreLabel->setFontSize(16);
+    moreLabel->setTextColor(palette::text);
+    moreBtn->addView(moreLabel);
+    moreBtn->registerClickAction([this](View*) {
+        loadRecommend();
+        return true;
+    });
+    loadMoreRow->addView(moreBtn);
 
     if (!requested) {
         requested = true;
+        page      = 1;
         loadRecommend();
     }
-    return makeShell(0, scroller);
+    return makeShell(0, scroller, "推荐");
 }
 
 void HomeActivity::loadRecommend() {
-    api::recommend(1, 24, [this](const bilibili::RecommendVideoListResult& items) {
+    if (loading) return;
+    loading = true;
+    if (page > 1 && moreLabel) moreLabel->setText("加载中…");
+
+    api::recommend(page, 24, [this](const bilibili::RecommendVideoListResult& items) {
         brls::sync([this, items]() {
             if (!listBox) return;
-            listBox->clearViews();
-            statusLabel = nullptr;
-            int col = 0;
-            Box* row = nullptr;
+            loading = false;
+            if (page == 1) {
+                listBox->clearViews();
+                statusLabel = nullptr;
+                lastRow     = nullptr;
+                colIndex    = 0;
+            }
+            if (loadMoreRow) listBox->removeView(loadMoreRow, false);
+
             for (auto& v : items) {
-                if (col == 0) {
-                    row = rowBox();
-                    listBox->addView(row);
+                if (!isPlayable(v)) continue;
+                if (colIndex == 0) {
+                    lastRow = rowBox();
+                    listBox->addView(lastRow);
                 }
-                row->addView(makeVideoCard(v.pic, v.title,
-                                           v.owner.name + " · " + fmtCount(v.stat.view) + " 播放",
-                                           v.bvid));
-                col = (col + 1) % 4;
+                lastRow->addView(makeVideoCard(
+                    v.pic, v.title, v.owner.name + " · " + fmtCount(v.stat.view) + " 播放", v.bvid));
+                colIndex = (colIndex + 1) % 4;
+            }
+            page++;
+            if (loadMoreRow) {
+                if (moreLabel) moreLabel->setText("加载更多");
+                listBox->addView(loadMoreRow);
             }
         });
     }, [this](const std::string& e, int) {
         brls::sync([this, e]() {
             if (!listBox) return;
-            if (statusLabel)
+            loading = false;
+            if (page == 1 && statusLabel) {
                 statusLabel->setText("推荐加载失败：" + e);
-            else {
-                auto* l = new Label();
-                l->setText("推荐加载失败：" + e);
-                l->setFontSize(16);
-                l->setTextColor(nvgRGB(0xFB, 0x72, 0x99));
-                listBox->addView(l);
+            } else if (moreLabel) {
+                moreLabel->setText("加载失败，重试");
             }
         });
     });

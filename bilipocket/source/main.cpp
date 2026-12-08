@@ -3,6 +3,7 @@
 
 #include "utils/config_helper.hpp"
 #include "ui/home.hpp"
+#include "ui/ui_kit.hpp"
 
 int main(int argc, char* argv[]) {
     ProgramConfig::instance().init();
@@ -18,6 +19,7 @@ int main(int argc, char* argv[]) {
     Register::initCustomView();
     Register::initCustomTheme();
     Register::initCustomStyle();
+    bp::applyTheme();  // 聚焦框改回主题粉
 
     brls::Application::getPlatform()->disableScreenDimming(false);
     brls::Application::pushActivity(new bp::HomeActivity());
