@@ -1,0 +1,1531 @@
+Unable to find image 'devkitpro/devkita64:20251117' locally
+20251117: Pulling from devkitpro/devkita64
+59e22667830b: Pulling fs layer
+eb1bd91942d7: Pulling fs layer
+ea5d3216df1f: Pulling fs layer
+74701f26999d: Pulling fs layer
+59e22667830b: Download complete
+1806b6d72fa6: Download complete
+ea5d3216df1f: Download complete
+59e22667830b: Pull complete
+74701f26999d: Download complete
+eb1bd91942d7: Download complete
+74701f26999d: Pull complete
+ea5d3216df1f: Pull complete
+eb1bd91942d7: Pull complete
+Digest: sha256:c2247cdc7246fba9aa5f97732d2d41aa422843379aad669d6977eb14285bd4b8
+Status: Downloaded newer image for devkitpro/devkita64:20251117
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100 1406k  100 1406k    0     0  3121k      0 --:--:-- --:--:-- --:--:-- 3121k
+loading packages...
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (1) libuam-f8c9eef01ffe06334d530393d636d69e2b52744b-1
+
+Total Installed Size:  5.74 MiB
+
+:: Proceed with installation? [Y/n] 
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+:: Processing package changes...
+installing libuam...
+warning: warning given when extracting /opt/devkitpro/pacman/var/lib/pacman/local/libuam-f8c9eef01ffe06334d530393d636d69e2b52744b-1/mtree (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package libuam. skipping extraction of opt/._devkitpro
+warning: file not found in file list for package libuam. skipping extraction of opt/devkitpro/._portlibs
+warning: file not found in file list for package libuam. skipping extraction of opt/devkitpro/portlibs/._switch
+warning: file not found in file list for package libuam. skipping extraction of opt/devkitpro/portlibs/switch/._include
+warning: file not found in file list for package libuam. skipping extraction of opt/devkitpro/portlibs/switch/include/._libuam
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libuam/ (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package libuam. skipping extraction of opt/devkitpro/portlibs/switch/include/libuam/._libuam.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libuam/libuam.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package libuam. skipping extraction of opt/devkitpro/portlibs/switch/._lib
+warning: file not found in file list for package libuam. skipping extraction of opt/devkitpro/portlibs/switch/lib/._libuam.a
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/libuam.a (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package libuam. skipping extraction of opt/devkitpro/portlibs/switch/lib/._pkgconfig
+warning: file not found in file list for package libuam. skipping extraction of opt/devkitpro/portlibs/switch/lib/pkgconfig/._uam.pc
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/pkgconfig/uam.pc (Cannot restore extended attributes on this file system.)
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+ 40 10.9M   40 4588k    0     0  8672k      0  0:00:01 --:--:--  0:00:01 8672k100 10.9M  100 10.9M    0     0  16.3M      0 --:--:-- --:--:-- --:--:-- 45.7M
+loading packages...
+resolving dependencies...
+warning: downgrading package switch-ffmpeg (7.1-5 => 7.1-1)
+looking for conflicting packages...
+
+Packages (1) switch-ffmpeg-7.1-1
+
+Total Installed Size:  31.62 MiB
+Net Upgrade Size:      -0.03 MiB
+
+:: Proceed with installation? [Y/n] 
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+:: Processing package changes...
+downgrading switch-ffmpeg...
+warning: warning given when extracting /opt/devkitpro/pacman/var/lib/pacman/local/switch-ffmpeg-7.1-1/mtree (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/._devkitpro
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/._portlibs
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/._switch
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/._include
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/._libavcodec
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._ac3_parser.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/ac3_parser.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._adts_parser.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/adts_parser.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._avcodec.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/avcodec.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._avdct.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/avdct.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._avfft.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/avfft.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._bsf.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/bsf.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._codec.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/codec.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._codec_desc.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/codec_desc.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._codec_id.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/codec_id.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._codec_par.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/codec_par.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._d3d11va.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/d3d11va.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._defs.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/defs.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._dirac.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/dirac.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._dv_profile.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/dv_profile.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._dxva2.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/dxva2.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._jni.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/jni.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._mediacodec.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/mediacodec.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._packet.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/packet.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._qsv.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/qsv.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._vdpau.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/vdpau.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._version.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/version.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._version_major.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/version_major.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._videotoolbox.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/videotoolbox.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavcodec/._vorbis_parser.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavcodec/vorbis_parser.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/._libavfilter
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavfilter/._avfilter.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavfilter/avfilter.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavfilter/._buffersink.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavfilter/buffersink.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavfilter/._buffersrc.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavfilter/buffersrc.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavfilter/._version.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavfilter/version.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavfilter/._version_major.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavfilter/version_major.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/._libavformat
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavformat/._avformat.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavformat/avformat.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavformat/._avio.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavformat/avio.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavformat/._version.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavformat/version.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavformat/._version_major.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavformat/version_major.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/._libavutil
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._adler32.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/adler32.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._aes.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/aes.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._aes_ctr.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/aes_ctr.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._ambient_viewing_environment.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/ambient_viewing_environment.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._attributes.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/attributes.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._audio_fifo.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/audio_fifo.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._avassert.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/avassert.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._avconfig.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/avconfig.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._avstring.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/avstring.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._avutil.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/avutil.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._base64.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/base64.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._blowfish.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/blowfish.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._bprint.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/bprint.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._bswap.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/bswap.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._buffer.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/buffer.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._camellia.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/camellia.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._cast5.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/cast5.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._channel_layout.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/channel_layout.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._common.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/common.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._cpu.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/cpu.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._crc.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/crc.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._csp.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/csp.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._des.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/des.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._detection_bbox.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/detection_bbox.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._dict.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/dict.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._display.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/display.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._dovi_meta.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/dovi_meta.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._downmix_info.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/downmix_info.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._encryption_info.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/encryption_info.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._error.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/error.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._eval.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/eval.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._executor.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/executor.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._ffversion.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/ffversion.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._fifo.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/fifo.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._file.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/file.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._film_grain_params.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/film_grain_params.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._frame.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/frame.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hash.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hash.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hdr_dynamic_metadata.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hdr_dynamic_metadata.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hdr_dynamic_vivid_metadata.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hdr_dynamic_vivid_metadata.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hmac.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hmac.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hwcontext.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hwcontext.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hwcontext_cuda.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hwcontext_cuda.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hwcontext_d3d11va.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hwcontext_d3d11va.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hwcontext_d3d12va.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hwcontext_d3d12va.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hwcontext_drm.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hwcontext_drm.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hwcontext_dxva2.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hwcontext_dxva2.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hwcontext_mediacodec.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hwcontext_mediacodec.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hwcontext_nvtegra.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hwcontext_nvtegra.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hwcontext_opencl.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hwcontext_opencl.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hwcontext_qsv.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hwcontext_qsv.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hwcontext_vaapi.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hwcontext_vaapi.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hwcontext_vdpau.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hwcontext_vdpau.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hwcontext_videotoolbox.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hwcontext_videotoolbox.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._hwcontext_vulkan.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/hwcontext_vulkan.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._iamf.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/iamf.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._imgutils.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/imgutils.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._intfloat.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/intfloat.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._intreadwrite.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/intreadwrite.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._lfg.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/lfg.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._log.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/log.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._lzo.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/lzo.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._macros.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/macros.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._mastering_display_metadata.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/mastering_display_metadata.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._mathematics.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/mathematics.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._md5.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/md5.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._mem.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/mem.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._motion_vector.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/motion_vector.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._murmur3.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/murmur3.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._nvhost_ioctl.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/nvhost_ioctl.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._nvmap_ioctl.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/nvmap_ioctl.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._nvtegra.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/nvtegra.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._opt.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/opt.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._parseutils.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/parseutils.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._pixdesc.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/pixdesc.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._pixelutils.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/pixelutils.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._pixfmt.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/pixfmt.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._random_seed.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/random_seed.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._rational.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/rational.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._rc4.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/rc4.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._replaygain.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/replaygain.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._ripemd.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/ripemd.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._samplefmt.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/samplefmt.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._sha.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/sha.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._sha512.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/sha512.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._spherical.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/spherical.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._stereo3d.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/stereo3d.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._tea.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/tea.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._threadmessage.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/threadmessage.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._time.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/time.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._timecode.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/timecode.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._timestamp.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/timestamp.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._tree.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/tree.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._twofish.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/twofish.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._tx.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/tx.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._uuid.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/uuid.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._version.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/version.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._video_enc_params.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/video_enc_params.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._video_hint.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/video_hint.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libavutil/._xtea.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libavutil/xtea.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/._libswresample
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libswresample/._swresample.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libswresample/swresample.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libswresample/._version.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libswresample/version.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libswresample/._version_major.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libswresample/version_major.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/._libswscale
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libswscale/._swscale.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libswscale/swscale.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libswscale/._version.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libswscale/version.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/include/libswscale/._version_major.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/libswscale/version_major.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/._lib
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/lib/._libavcodec.a
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/libavcodec.a (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/lib/._libavfilter.a
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/libavfilter.a (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/lib/._libavformat.a
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/libavformat.a (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/lib/._libavutil.a
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/libavutil.a (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/lib/._libswresample.a
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/libswresample.a (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/lib/._libswscale.a
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/libswscale.a (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/lib/._pkgconfig
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/lib/pkgconfig/._libavcodec.pc
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/pkgconfig/libavcodec.pc (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/lib/pkgconfig/._libavfilter.pc
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/pkgconfig/libavfilter.pc (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/lib/pkgconfig/._libavformat.pc
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/pkgconfig/libavformat.pc (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/lib/pkgconfig/._libavutil.pc
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/pkgconfig/libavutil.pc (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/lib/pkgconfig/._libswresample.pc
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/pkgconfig/libswresample.pc (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-ffmpeg. skipping extraction of opt/devkitpro/portlibs/switch/lib/pkgconfig/._libswscale.pc
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/pkgconfig/libswscale.pc (Cannot restore extended attributes on this file system.)
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100 1343k  100 1343k    0     0  2774k      0 --:--:-- --:--:-- --:--:-- 2774k
+warning: downgrading package switch-libmpv (0.39.0-2 => 0.36.0-2)
+loading packages...
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (1) switch-libmpv-0.36.0-2
+
+Total Installed Size:  5.01 MiB
+Net Upgrade Size:      0.23 MiB
+
+:: Proceed with installation? [Y/n] 
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+:: Processing package changes...
+downgrading switch-libmpv...
+warning: warning given when extracting /opt/devkitpro/pacman/var/lib/pacman/local/switch-libmpv-0.36.0-2/mtree (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/._devkitpro
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/._portlibs
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/._switch
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/switch/._include
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/switch/include/._mpv
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/switch/include/mpv/._client.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/mpv/client.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/switch/include/mpv/._render.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/mpv/render.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/switch/include/mpv/._render_dk3d.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/mpv/render_dk3d.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/switch/include/mpv/._render_gl.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/mpv/render_gl.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/switch/include/mpv/._stream_cb.h
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/include/mpv/stream_cb.h (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/switch/._lib
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/switch/lib/._libmpv.a
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/libmpv.a (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/switch/lib/._pkgconfig
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/switch/lib/pkgconfig/._mpv.pc
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/lib/pkgconfig/mpv.pc (Cannot restore extended attributes on this file system.)
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/switch/._share
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/switch/share/._man
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/switch/share/man/._man1
+warning: file not found in file list for package switch-libmpv. skipping extraction of opt/devkitpro/portlibs/switch/share/man/man1/._mpv.1
+warning: warning given when extracting /opt/devkitpro/portlibs/switch/share/man/man1/mpv.1 (Cannot restore extended attributes on this file system.)
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100  580k  100  580k    0     0  1458k      0 --:--:-- --:--:-- --:--:-- 1458k
+loading packages...
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (1) switch-nspmini-48d4fc2-1
+
+Total Installed Size:  4.12 MiB
+
+:: Proceed with installation? [Y/n] 
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+:: Processing package changes...
+installing switch-nspmini...
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100  175k  100  175k    0     0   397k      0 --:--:-- --:--:-- --:--:--  397k
+loading packages...
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (1) hacBrewPack-3.05-1
+
+Total Installed Size:  0.37 MiB
+
+:: Proceed with installation? [Y/n] 
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+:: Processing package changes...
+installing hacBrewPack...
+-- Build Type: Release
+-- building for SWITCH
+-- USE_DEKO3D
+-- GLFW
+-- Using native GL
+-- Found Git: /usr/bin/git (found version "2.39.5")
+-- building from git tag: 71f6254
+-- building from git commit: 71f6254
+-- The C compiler identification is GNU 15.1.0
+-- The CXX compiler identification is GNU 15.1.0
+-- Detected multilib folder: pic
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found PkgConfig: /opt/devkitpro/portlibs/switch/bin/aarch64-none-elf-pkg-config (found version "1.8.1")
+-- Checking for one of the modules 'mpv'
+-- Found libmpv: 2.1.0 /opt/devkitpro/portlibs/switch/include mpv;deko3d;uam;avfilter;swscale;avformat;mbedtls;mbedx509;mbedcrypto;avcodec;dav1d;swresample;avutil;ass;harfbuzz;fribidi;freetype;bz2;png16;nx;placebo;lua5.1;m;z
+-- Found libwebp: /opt/devkitpro/portlibs/switch/include webp;m
+-- The ASM compiler identification is GNU
+-- Found assembler: /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc
+-- CXX standard: 17
+-- C++ Requests CMake Options
+-- =======================================================
+--   CPR_GENERATE_COVERAGE: OFF
+--   CPR_CURL_NOSIGNAL: OFF
+--   CURL_VERBOSE_LOGGING: OFF
+--   CPR_USE_SYSTEM_GTEST: OFF
+--   CPR_USE_SYSTEM_CURL: ON
+--   CPR_ENABLE_CURL_HTTP_ONLY: ON
+--   CPR_ENABLE_SSL: ON
+--   CPR_FORCE_OPENSSL_BACKEND: OFF
+--   CPR_FORCE_WINSSL_BACKEND: OFF
+--   CPR_FORCE_DARWINSSL_BACKEND: OFF
+--   CPR_FORCE_MBEDTLS_BACKEND: ON
+--   CPR_ENABLE_LINTING: OFF
+--   CPR_ENABLE_CPPCHECK: OFF
+--   CPR_BUILD_TESTS: OFF
+--   CPR_BUILD_TESTS_SSL: OFF
+--   CPR_BUILD_TESTS_PROXY: OFF
+--   CPR_SKIP_CA_BUNDLE_SEARCH: OFF
+--   CPR_USE_BOOST_FILESYSTEM: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_THREAD: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_ADDR: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_LEAK: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_UB: OFF
+--   CPR_DEBUG_SANITIZER_FLAG_ALL: OFF
+-- =======================================================
+-- Disabled SSL backend auto detect since either CPR_FORCE_OPENSSL_BACKEND, CPR_FORCE_DARWINSSL_BACKEND, CPR_FORCE_MBEDTLS_BACKEND, or CPR_FORCE_WINSSL_BACKEND is enabled.
+-- Using Mbed TLS.
+-- Found CURL: /opt/devkitpro/portlibs/switch/lib/libcurl.a (found version "7.69.1") found components: HTTP HTTPS
+-- Curl 7.69.1 found on this system.
+CMake Deprecation Warning at library/OpenCC/CMakeLists.txt:20 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Warning (dev) at library/OpenCC/CMakeLists.txt:118 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+CMake Warning (dev) at library/OpenCC/CMakeLists.txt:138 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- Use bundled marisa library.
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR - Success
+CMake Warning (dev) at library/OpenCC/src/CMakeLists.txt:166 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+CMake Warning (dev) at library/OpenCC/src/CMakeLists.txt:173 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- mongoose: Enabling IPv6 support
+-- {fmt} version: 12.1.0
+-- Build type: Release
+System is unknown to cmake, create:
+Platform/NintendoSwitch to use this system, please post your config file on discourse.cmake.org so it can be added to cmake
+System is unknown to cmake, create:
+Platform/NintendoSwitch to use this system, please post your config file on discourse.cmake.org so it can be added to cmake
+-- BOREALIS_SOURCE: /data/library/borealis/library/lib/extern/switch-libpulsar/src/archive;/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfgrp;/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar;/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwar;/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwav;/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwsd;/data/library/borealis/library/lib/extern/switch-libpulsar/src/player;/data/library/borealis/library/lib/core;/data/library/borealis/library/lib/core/touch;/data/library/borealis/library/lib/views;/data/library/borealis/library/lib/views/cells;/data/library/borealis/library/lib/views/widgets;/data/library/borealis/library/lib/extern/glad;/data/library/borealis/library/lib/extern/libretro-common/compat;/data/library/borealis/library/lib/extern/libretro-common/encodings;/data/library/borealis/library/lib/extern/libretro-common/features
+-- borealis driver BOREALIS_USE_DEKO3D
+-- Configuring done (1.7s)
+-- Generating done (0.1s)
+-- Build files have been written to: /data/cmake-build-switch
+make: Entering directory '/data/cmake-build-switch'
+make[1]: Entering directory '/data/cmake-build-switch'
+make[2]: Entering directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+[  0%] Building CXX object library/borealis/library/lib/extern/yoga/yoga/CMakeFiles/yogacore.dir/Utils.o
+[  1%] Building CXX object library/CMakeFiles/qrcode.dir/QR-Code-generator/cpp/qrcodegen.o
+[  2%] Building CXX object library/CMakeFiles/pystring.dir/pystring/pystring.o
+[  3%] Building C object scripts/switch-forwarder/CMakeFiles/nsp_forwarder.dir/source/main.o
+[  3%] Building ASM object scripts/switch-forwarder/CMakeFiles/nsp_forwarder.dir/source/trampoline.o
+[  4%] Linking C executable nsp_forwarder.elf
+[  5%] Building CXX object library/borealis/library/lib/extern/yoga/yoga/CMakeFiles/yogacore.dir/YGConfig.o
+make[3]: Leaving directory '/data/cmake-build-switch'
+[  5%] Built target nsp_forwarder
+[  6%] Building CXX object library/borealis/library/lib/extern/yoga/yoga/CMakeFiles/yogacore.dir/YGEnums.o
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+[  6%] Building CXX object library/borealis/library/CMakeFiles/tinyxml2.dir/lib/extern/tinyxml2/tinyxml2.o
+[  6%] Building CXX object library/borealis/library/lib/extern/yoga/yoga/CMakeFiles/yogacore.dir/YGLayout.o
+[  7%] Building CXX object library/borealis/library/lib/extern/yoga/yoga/CMakeFiles/yogacore.dir/YGNode.o
+[  8%] Linking CXX static library libqrcode.a
+make[3]: Leaving directory '/data/cmake-build-switch'
+[  8%] Built target qrcode
+[  9%] Building CXX object library/borealis/library/lib/extern/yoga/yoga/CMakeFiles/yogacore.dir/YGNodePrint.o
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+[ 10%] Building C object library/mongoose/CMakeFiles/mongoose.dir/mongoose.o
+[ 11%] Linking CXX static library libtinyxml2.a
+make[3]: Leaving directory '/data/cmake-build-switch'
+[ 11%] Built target tinyxml2
+[ 11%] Building CXX object library/borealis/library/lib/extern/yoga/yoga/CMakeFiles/yogacore.dir/YGStyle.o
+[ 12%] Building CXX object library/borealis/library/lib/extern/yoga/yoga/CMakeFiles/yogacore.dir/YGValue.o
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+[ 13%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/accept_encoding.o
+[ 13%] Linking CXX static library libpystring.a
+make[3]: Leaving directory '/data/cmake-build-switch'
+[ 13%] Built target pystring
+[ 14%] Building CXX object library/borealis/library/lib/extern/yoga/yoga/CMakeFiles/yogacore.dir/Yoga.o
+[ 14%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/async.o
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+[ 15%] Building CXX object library/OpenCC/deps/marisa-0.2.6/CMakeFiles/marisa.dir/lib/marisa/trie.o
+[ 16%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/auth.o
+[ 17%] Building CXX object library/OpenCC/deps/marisa-0.2.6/CMakeFiles/marisa.dir/lib/marisa/agent.o
+[ 17%] Building CXX object library/OpenCC/deps/marisa-0.2.6/CMakeFiles/marisa.dir/lib/marisa/grimoire/io/reader.o
+[ 18%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/bearer.o
+[ 20%] Building CXX object library/OpenCC/deps/marisa-0.2.6/CMakeFiles/marisa.dir/lib/marisa/grimoire/io/writer.o
+[ 21%] Building CXX object library/OpenCC/deps/marisa-0.2.6/CMakeFiles/marisa.dir/lib/marisa/grimoire/io/mapper.o
+[ 21%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/callback.o
+[ 21%] Building CXX object library/OpenCC/deps/marisa-0.2.6/CMakeFiles/marisa.dir/lib/marisa/grimoire/trie/louds-trie.o
+[ 21%] Linking C static library libmongoose.a
+make[3]: Leaving directory '/data/cmake-build-switch'
+[ 21%] Built target mongoose
+[ 21%] Building CXX object library/borealis/library/lib/extern/yoga/yoga/CMakeFiles/yogacore.dir/event/event.o
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+[ 21%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/lunasvg.o
+[ 22%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/cert_info.o
+[ 23%] Building CXX object library/borealis/library/lib/extern/yoga/yoga/CMakeFiles/yogacore.dir/log.o
+[ 24%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/cookies.o
+[ 25%] Linking CXX static library libyogacore.a
+/opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libyogacore.a CMakeFiles/yogacore.dir/Utils.o CMakeFiles/yogacore.dir/YGConfig.o CMakeFiles/yogacore.dir/YGEnums.o CMakeFiles/yogacore.dir/YGLayout.o CMakeFiles/yogacore.dir/YGNode.o CMakeFiles/yogacore.dir/YGNodePrint.o CMakeFiles/yogacore.dir/YGStyle.o CMakeFiles/yogacore.dir/YGValue.o CMakeFiles/yogacore.dir/Yoga.o CMakeFiles/yogacore.dir/event/event.o CMakeFiles/yogacore.dir/log.o
+/opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libyogacore.a
+make[3]: Leaving directory '/data/cmake-build-switch'
+[ 25%] Built target yogacore
+[ 26%] Building CXX object library/OpenCC/deps/marisa-0.2.6/CMakeFiles/marisa.dir/lib/marisa/grimoire/trie/tail.o
+[ 27%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/element.o
+[ 27%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/cprtypes.o
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+[ 28%] Building CXX object library/borealis/library/lib/extern/fmt/CMakeFiles/fmt.dir/src/format.o
+[ 29%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/curl_container.o
+[ 30%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/property.o
+[ 30%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/parser.o
+[ 31%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/curlholder.o
+[ 32%] Building CXX object library/OpenCC/deps/marisa-0.2.6/CMakeFiles/marisa.dir/lib/marisa/grimoire/vector/bit-vector.o
+[ 32%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/error.o
+[ 33%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/file.o
+[ 33%] Building CXX object library/OpenCC/deps/marisa-0.2.6/CMakeFiles/marisa.dir/lib/marisa/keyset.o
+[ 34%] Linking CXX static library libmarisa.a
+make[3]: Leaving directory '/data/cmake-build-switch'
+[ 34%] Built target marisa
+[ 35%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/layoutcontext.o
+[ 36%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/multipart.o
+[ 36%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/parameters.o
+[ 37%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/payload.o
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+Failed to get system_resource_size (field not present).
+Failed to get version (field not present).
+Failed to get process_category (field not present).
+Failed to get optimize_memory_allocation (field not present).
+Failed to get disable_device_address_space_merge (field not present).
+Failed to get enable_alias_region_extra_size (field not present).
+Failed to get prevent_code_reads (field not present).
+Failed to get signature_key_generation (field not present).
+Failed to get program_id_range_min (field not present).
+Failed to get program_id_range_max (field not present).
+Failed to get program_id (field not present).
+make[3]: Leaving directory '/data/cmake-build-switch'
+[ 37%] Built target nsp_forwarder.pfs0
+[ 37%] Building CXX object library/borealis/library/lib/extern/fmt/CMakeFiles/fmt.dir/src/os.o
+[ 38%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/proxies.o
+[ 40%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/canvas.o
+[ 41%] Linking CXX static library libfmt.a
+make[3]: Leaving directory '/data/cmake-build-switch'
+[ 41%] Built target fmt
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+[ 42%] Building CXX object library/CMakeFiles/pdr.dir/libpdr/src/libpdr.o
+[ 42%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/proxyauth.o
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+[ 43%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/Config.o
+[ 43%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/clippathelement.o
+[ 44%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/session.o
+[ 44%] Building CXX object library/CMakeFiles/pdr.dir/libpdr/src/protocol.o
+[ 45%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/defselement.o
+[ 46%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/gelement.o
+[ 46%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/geometryelement.o
+[ 46%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/Conversion.o
+[ 47%] Building CXX object library/CMakeFiles/pdr.dir/libpdr/src/protocol_define.o
+[ 48%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/ConversionChain.o
+[ 49%] Building CXX object library/CMakeFiles/pdr.dir/libpdr/src/soap.o
+[ 50%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/Converter.o
+[ 51%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/graphicselement.o
+[ 51%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/Dict.o
+[ 52%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/maskelement.o
+[ 53%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/DictConverter.o
+[ 53%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/markerelement.o
+[ 53%] Building CXX object library/CMakeFiles/pdr.dir/libpdr/src/ssdp.o
+[ 54%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/DictEntry.o
+[ 55%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/paintelement.o
+[ 55%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/DictGroup.o
+[ 56%] Linking CXX static library libpdr.a
+make[3]: Leaving directory '/data/cmake-build-switch'
+[ 56%] Built target pdr
+[ 56%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/threadpool.o
+[ 57%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/Lexicon.o
+[ 58%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/timeout.o
+[ 60%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/stopelement.o
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+hacBrewPack v3.05 by The-4n
+
+Removing existing temp and nca directories
+Creating temp, nca, nsp and backup directories
+Loading '/data/cmake-build-switch/scripts/switch-forwarder/prod.keys' keyset file
+
+----> Processing NPDM
+Validating NPDM
+Validating TitleID
+Backing up main.npdm
+Patching ACID public key
+
+----> Processing NACP
+Changing Title Name
+Validating Title Publisher
+Changing logo handeling to auto
+Setting TitleIDs
+Backing up control.nacp
+Writing control.nacp
+
+----> Creating Program NCA:
+===> Creating NCA header
+Writing NCA header placeholder to hacbrewpack_nca/program.nca
+
+---> Creating Section 0:
+===> Building ExeFS
+Writing exefs/main.npdm to hacbrewpack_temp/program_sec0_exefs
+Writing exefs/main to hacbrewpack_temp/program_sec0_exefs
+Calculating hash table
+
+===> Writing ExeFS
+Writing PFS0 hash table
+Writing PFS0
+
+===> Calculating Hashes:
+Calculating Master hash
+Calculating Section hash
+
+---> Creating Section 2:
+===> Building PFS0
+Writing logo/StartupMovie.gif to hacbrewpack_temp/program_sec2_logo
+Writing logo/NintendoLogo.png to hacbrewpack_temp/program_sec2_logo
+Calculating hash table
+
+===> Writing IVFC levels
+Writing PFS0 hash table
+Writing PFS0
+
+===> Calculating Hashes:
+Calculating Master hash
+Calculating Section hash
+
+---> Finalizing:
+===> Encrypting NCA
+Encrypting section 0
+Getting NCA file size
+Encrypting key area
+Signing nca header
+Encrypting header
+
+===> Writing NCA header
+Writing NCA header to hacbrewpack_nca/program.nca
+
+===> Post creation process
+Calculating NCA hash
+Renaming program.nca to ceb44b700c06d499fd3613892b90f796.nca
+
+----> Created Program NCA: hacbrewpack_nca/ceb44b700c06d499fd3613892b90f796.nca
+
+----> Creating Control NCA:
+===> Creating NCA header
+Writing NCA header placeholder to hacbrewpack_nca/control.nca
+
+---> Creating Section 0:
+===> Building RomFS
+Visiting directories
+Calculating metadata
+Writing control/control.nacp to hacbrewpack_temp/control_sec0_ivfc_lvl6
+Writing control/icon_AmericanEnglish.dat to hacbrewpack_temp/control_sec0_ivfc_lvl6
+
+===> Creating IVFC levels
+Writing hacbrewpack_temp/control_sec0_ivfc_lvl5
+Writing hacbrewpack_temp/control_sec0_ivfc_lvl4
+Writing hacbrewpack_temp/control_sec0_ivfc_lvl3
+Writing hacbrewpack_temp/control_sec0_ivfc_lvl2
+Writing hacbrewpack_temp/control_sec0_ivfc_lvl1
+
+===> Writing IVFC levels
+Writing hacbrewpack_temp/control_sec0_ivfc_lvl1 to hacbrewpack_nca/control.nca
+Writing hacbrewpack_temp/control_sec0_ivfc_lvl2 to hacbrewpack_nca/control.nca
+Writing hacbrewpack_temp/control_sec0_ivfc_lvl3 to hacbrewpack_nca/control.nca
+Writing hacbrewpack_temp/control_sec0_ivfc_lvl4 to hacbrewpack_nca/control.nca
+Writing hacbrewpack_temp/control_sec0_ivfc_lvl5 to hacbrewpack_nca/control.nca
+Writing hacbrewpack_temp/control_sec0_ivfc_lvl6 to hacbrewpack_nca/control.nca
+
+===> Calculating Hashes:
+Calculating Master hash
+Calculating Section hash
+
+---> Finalizing:
+===> Encrypting NCA
+Encrypting section 0
+Getting NCA file size
+Encrypting key area
+Encrypting header
+
+===> Writing NCA header
+Writing NCA header to hacbrewpack_nca/control.nca
+
+===> Post creation process
+Calculating NCA hash
+Renaming control.nca to 24223d65e915cc77c5038f001730ae01.nca
+
+----> Created Control NCA: hacbrewpack_nca/24223d65e915cc77c5038f001730ae01.nca
+
+----> Creating Metadata NCA:
+===> Creating NCA header
+Writing NCA header placeholder to hacbrewpack_nca/meta.nca
+
+===> Creating Metadata file
+Writing metadata header
+Writing content records
+
+===> Building PFS0
+Writing hacbrewpack_temp/cnmt/Application_010ff000ffff0001.cnmt to hacbrewpack_temp/meta_sec0_pfs0
+Calculating hash table
+
+===> Writing PFS0 section
+Writing PFS0 hash table
+Writing PFS0
+
+===> Calculating Hashes:
+Calculating Master hash
+Calculating Section hash
+
+---> Finalizing:
+===> Encrypting NCA
+Encrypting section 0
+Getting NCA file size
+Encrypting key area
+Encrypting header
+
+===> Writing NCA header
+Writing NCA header to hacbrewpack_nca/meta.nca
+
+===> Post creation process
+Calculating NCA hash
+Renaming meta.nca to 7d1b959e2e9ecd6df695b4c6bf0f32a7.cnmt.nca
+
+----> Created Metadata NCA: hacbrewpack_nca/7d1b959e2e9ecd6df695b4c6bf0f32a7.cnmt.nca
+
+----> Creating NSP:
+Writing hacbrewpack_nca/ceb44b700c06d499fd3613892b90f796.nca to hacbrewpack_nsp/010ff000ffff0001.nsp
+Writing hacbrewpack_nca/7d1b959e2e9ecd6df695b4c6bf0f32a7.cnmt.nca to hacbrewpack_nsp/010ff000ffff0001.nsp
+Writing hacbrewpack_nca/24223d65e915cc77c5038f001730ae01.nca to hacbrewpack_nsp/010ff000ffff0001.nsp
+
+----> Created NSP: hacbrewpack_nsp/010ff000ffff0001.nsp
+
+Removing created temp and nca directories
+
+
+Summary:
+
+Title ID: 010ff000ffff0001
+SDK Version: 0.12.17.0
+Section Crypto Type: Regular Crypto
+Keygeneration: 1
+Key area key 2: 04040404040404040404040404040404
+Program NCA RomFS Section: No
+Program NCA Logo Section: Yes
+HtmlDoc NCA: No
+LegalInfo NCA: No
+Created NSP: hacbrewpack_nsp/010ff000ffff0001.nsp
+make[3]: Leaving directory '/data/cmake-build-switch'
+[ 60%] Built target nsp_forwarder.nsp
+[ 61%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/unix_socket.o
+[ 61%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/styledelement.o
+[ 61%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/util.o
+[ 62%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/MarisaDict.o
+[ 63%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/response.o
+[ 64%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/styleelement.o
+[ 64%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/svgelement.o
+[ 64%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/MaxMatchSegmentation.o
+[ 65%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/redirect.o
+[ 65%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/interceptor.o
+[ 66%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/symbolelement.o
+[ 67%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/PhraseExtract.o
+[ 68%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/ssl_ctx.o
+[ 69%] Building CXX object library/lunasvg/CMakeFiles/lunasvg.dir/source/useelement.o
+[ 69%] Building C object library/lunasvg/CMakeFiles/lunasvg.dir/3rdparty/plutovg/plutovg.o
+[ 70%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/curlmultiholder.o
+[ 70%] Building CXX object library/cpr/cpr/CMakeFiles/cpr.dir/multiperform.o
+[ 70%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/SerializedValues.o
+[ 71%] Building C object library/lunasvg/CMakeFiles/lunasvg.dir/3rdparty/plutovg/plutovg-paint.o
+[ 72%] Building C object library/lunasvg/CMakeFiles/lunasvg.dir/3rdparty/plutovg/plutovg-geometry.o
+[ 72%] Building C object library/lunasvg/CMakeFiles/lunasvg.dir/3rdparty/plutovg/plutovg-blend.o
+[ 73%] Building C object library/lunasvg/CMakeFiles/lunasvg.dir/3rdparty/plutovg/plutovg-rle.o
+[ 74%] Building C object library/lunasvg/CMakeFiles/lunasvg.dir/3rdparty/plutovg/plutovg-dash.o
+[ 75%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/SimpleConverter.o
+[ 75%] Building C object library/lunasvg/CMakeFiles/lunasvg.dir/3rdparty/plutovg/plutovg-ft-raster.o
+[ 76%] Building C object library/lunasvg/CMakeFiles/lunasvg.dir/3rdparty/plutovg/plutovg-ft-stroker.o
+[ 77%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/Segmentation.o
+[ 78%] Building C object library/lunasvg/CMakeFiles/lunasvg.dir/3rdparty/plutovg/plutovg-ft-math.o
+[ 78%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/TextDict.o
+[ 80%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/UTF8StringSlice.o
+[ 80%] Linking CXX static library ../../lib/liblunasvg.a
+make[3]: Leaving directory '/data/cmake-build-switch'
+[ 80%] Built target lunasvg
+[ 81%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/UTF8Util.o
+[ 81%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/BinaryDict.o
+[ 82%] Building CXX object library/OpenCC/src/CMakeFiles/libopencc.dir/DartsDict.o
+[ 83%] Linking CXX static library libcpr.a
+make[3]: Leaving directory '/data/cmake-build-switch'
+[ 83%] Built target cpr
+[ 84%] Linking CXX static library libopencc.a
+make[3]: Leaving directory '/data/cmake-build-switch'
+[ 84%] Built target libopencc
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+[ 84%] Building CXX object library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_3_cxx.o
+[ 85%] Building CXX object library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_1_cxx.o
+[ 86%] Building CXX object library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_2_cxx.o
+[ 86%] Building CXX object library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_0_cxx.o
+[ 87%] Building C object library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_1_c.o
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_1_c.c:7:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwsd/bfwsd_wave_id.c:3:9: warning: '_LOCAL_TRY' redefined
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFWSD, WaveId, X)
+      |         ^~~~~~~~~~
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_1_c.c:4:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwsd/bfwsd_sound_data.c:3:9: note: this is the location of the previous definition
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFWSD, SoundData, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwsd/bfwsd_wave_id.c:4:9: warning: '_LOCAL_RC_MAKE' redefined
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFWSD, WaveId, X)
+      |         ^~~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwsd/bfwsd_sound_data.c:4:9: note: this is the location of the previous definition
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFWSD, SoundData, X)
+      |         ^~~~~~~~~~~~~~
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_1_c.c:10:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/player/player.c:5:9: warning: '_LOCAL_TRY' redefined
+    5 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(Player, Init, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwsd/bfwsd_wave_id.c:3:9: note: this is the location of the previous definition
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFWSD, WaveId, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/player/player.c:7:9: warning: '_LOCAL_RC_MAKE' redefined
+    7 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(Player, Init, X)
+      |         ^~~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwsd/bfwsd_wave_id.c:4:9: note: this is the location of the previous definition
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFWSD, WaveId, X)
+      |         ^~~~~~~~~~~~~~
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_1_c.c:13:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/player/player_load.c:5:9: warning: '_LOCAL_TRY' redefined
+    5 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(Player, Load, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/player/player.c:5:9: note: this is the location of the previous definition
+    5 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(Player, Init, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/player/player_load.c:6:9: warning: '_LOCAL_NX_TRY' redefined
+    6 | #define _LOCAL_NX_TRY(X) PLSR_RC_NX_LTRY(Player, Load, X)
+      |         ^~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/player/player.c:6:9: note: this is the location of the previous definition
+    6 | #define _LOCAL_NX_TRY(X) PLSR_RC_NX_LTRY(Player, Init, X)
+      |         ^~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/player/player_load.c:7:9: warning: '_LOCAL_RC_MAKE' redefined
+    7 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(Player, Load, X)
+      |         ^~~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/player/player.c:7:9: note: this is the location of the previous definition
+    7 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(Player, Init, X)
+      |         ^~~~~~~~~~~~~~
+[ 87%] Building C object library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_0_c.o
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_0_c.c:16:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfgrp/bfgrp_location.c:3:9: warning: '_LOCAL_TRY' redefined
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFGRP, Location, X)
+      |         ^~~~~~~~~~
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_0_c.c:13:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfgrp/bfgrp.c:3:9: note: this is the location of the previous definition
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFGRP, Init, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfgrp/bfgrp_location.c:4:9: warning: '_LOCAL_RC_MAKE' redefined
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFGRP, Location, X)
+      |         ^~~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfgrp/bfgrp.c:4:9: note: this is the location of the previous definition
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFGRP, Init, X)
+      |         ^~~~~~~~~~~~~~
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_0_c.c:19:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar.c:3:9: warning: '_LOCAL_TRY' redefined
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFSAR, Init, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfgrp/bfgrp_location.c:3:9: note: this is the location of the previous definition
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFGRP, Location, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar.c:4:9: warning: '_LOCAL_RC_MAKE' redefined
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFSAR, Init, X)
+      |         ^~~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfgrp/bfgrp_location.c:4:9: note: this is the location of the previous definition
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFGRP, Location, X)
+      |         ^~~~~~~~~~~~~~
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_0_c.c:22:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_file.c:7:9: warning: '_LOCAL_TRY' redefined
+    7 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFSAR, File, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar.c:3:9: note: this is the location of the previous definition
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFSAR, Init, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_file.c:8:9: warning: '_LOCAL_RC_MAKE' redefined
+    8 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFSAR, File, X)
+      |         ^~~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar.c:4:9: note: this is the location of the previous definition
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFSAR, Init, X)
+      |         ^~~~~~~~~~~~~~
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_0_c.c:25:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_group.c:5:9: warning: '_LOCAL_TRY' redefined
+    5 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFSAR, Group, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_file.c:7:9: note: this is the location of the previous definition
+    7 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFSAR, File, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_group.c:6:9: warning: '_LOCAL_RC_MAKE' redefined
+    6 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFSAR, Group, X)
+      |         ^~~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_file.c:8:9: note: this is the location of the previous definition
+    8 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFSAR, File, X)
+      |         ^~~~~~~~~~~~~~
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_0_c.c:28:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_sound.c:3:9: warning: '_LOCAL_TRY' redefined
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFSAR, Sound, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_group.c:5:9: note: this is the location of the previous definition
+    5 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFSAR, Group, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_sound.c:4:9: warning: '_LOCAL_RC_MAKE' redefined
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFSAR, Sound, X)
+      |         ^~~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_group.c:6:9: note: this is the location of the previous definition
+    6 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFSAR, Group, X)
+      |         ^~~~~~~~~~~~~~
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_0_c.c:31:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_string.c:3:9: warning: '_LOCAL_TRY' redefined
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFSAR, String, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_sound.c:3:9: note: this is the location of the previous definition
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFSAR, Sound, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_string.c:4:9: warning: '_LOCAL_RC_MAKE' redefined
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFSAR, String, X)
+      |         ^~~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_sound.c:4:9: note: this is the location of the previous definition
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFSAR, Sound, X)
+      |         ^~~~~~~~~~~~~~
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_0_c.c:34:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_wave_archive.c:5:9: warning: '_LOCAL_TRY' redefined
+    5 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFSAR, WaveArchive, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_string.c:3:9: note: this is the location of the previous definition
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFSAR, String, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_wave_archive.c:6:9: warning: '_LOCAL_RC_MAKE' redefined
+    6 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFSAR, WaveArchive, X)
+      |         ^~~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_string.c:4:9: note: this is the location of the previous definition
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFSAR, String, X)
+      |         ^~~~~~~~~~~~~~
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_0_c.c:37:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwar/bfwar.c:3:9: warning: '_LOCAL_TRY' redefined
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFWAR, Init, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_wave_archive.c:5:9: note: this is the location of the previous definition
+    5 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFSAR, WaveArchive, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwar/bfwar.c:4:9: warning: '_LOCAL_RC_MAKE' redefined
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFWAR, Init, X)
+      |         ^~~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfsar/bfsar_wave_archive.c:6:9: note: this is the location of the previous definition
+    6 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFSAR, WaveArchive, X)
+      |         ^~~~~~~~~~~~~~
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_0_c.c:40:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwar/bfwar_file.c:3:9: warning: '_LOCAL_TRY' redefined
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFWAR, File, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwar/bfwar.c:3:9: note: this is the location of the previous definition
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFWAR, Init, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwar/bfwar_file.c:4:9: warning: '_LOCAL_RC_MAKE' redefined
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFWAR, File, X)
+      |         ^~~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwar/bfwar.c:4:9: note: this is the location of the previous definition
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFWAR, Init, X)
+      |         ^~~~~~~~~~~~~~
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_0_c.c:43:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwav/bfwav.c:3:9: warning: '_LOCAL_TRY' redefined
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFWAV, Init, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwar/bfwar_file.c:3:9: note: this is the location of the previous definition
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFWAR, File, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwav/bfwav.c:4:9: warning: '_LOCAL_RC_MAKE' redefined
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFWAV, Init, X)
+      |         ^~~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwar/bfwar_file.c:4:9: note: this is the location of the previous definition
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFWAR, File, X)
+      |         ^~~~~~~~~~~~~~
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_0_c.c:46:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwav/bfwav_info.c:3:9: warning: '_LOCAL_TRY' redefined
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFWAV, Info, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwav/bfwav.c:3:9: note: this is the location of the previous definition
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFWAV, Init, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwav/bfwav_info.c:4:9: warning: '_LOCAL_RC_MAKE' redefined
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFWAV, Info, X)
+      |         ^~~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwav/bfwav.c:4:9: note: this is the location of the previous definition
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFWAV, Init, X)
+      |         ^~~~~~~~~~~~~~
+In file included from /data/cmake-build-switch/library/borealis/library/CMakeFiles/borealis.dir/Unity/unity_0_c.c:49:
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwsd/bfwsd.c:3:9: warning: '_LOCAL_TRY' redefined
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFWSD, Init, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwav/bfwav_info.c:3:9: note: this is the location of the previous definition
+    3 | #define _LOCAL_TRY(X) PLSR_RC_LTRY(BFWAV, Info, X)
+      |         ^~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwsd/bfwsd.c:4:9: warning: '_LOCAL_RC_MAKE' redefined
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFWSD, Init, X)
+      |         ^~~~~~~~~~~~~~
+/data/library/borealis/library/lib/extern/switch-libpulsar/src/bfwav/bfwav_info.c:4:9: note: this is the location of the previous definition
+    4 | #define _LOCAL_RC_MAKE(X) PLSR_RC_MAKE(BFWAV, Info, X)
+      |         ^~~~~~~~~~~~~~
+[ 88%] Linking CXX static library libborealis.a
+make[3]: Leaving directory '/data/cmake-build-switch'
+[ 88%] Built target borealis
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+[ 89%] Building CXX object CMakeFiles/wiliwili.dir/Unity/unity_6_cxx.o
+[ 89%] Building CXX object CMakeFiles/wiliwili.dir/Unity/unity_8_cxx.o
+[ 90%] Building CXX object CMakeFiles/wiliwili.dir/Unity/unity_5_cxx.o
+[ 90%] Building CXX object CMakeFiles/wiliwili.dir/Unity/unity_7_cxx.o
+[ 91%] Building CXX object CMakeFiles/wiliwili.dir/Unity/unity_4_cxx.o
+[ 91%] Building CXX object CMakeFiles/wiliwili.dir/Unity/unity_3_cxx.o
+[ 92%] Building CXX object CMakeFiles/wiliwili.dir/Unity/unity_2_cxx.o
+[ 93%] Building CXX object CMakeFiles/wiliwili.dir/Unity/unity_1_cxx.o
+[ 93%] Building CXX object CMakeFiles/wiliwili.dir/Unity/unity_0_cxx.o
+[ 94%] Building C object CMakeFiles/wiliwili.dir/Unity/unity_0_c.o
+[ 95%] Building CXX object CMakeFiles/wiliwili.dir/wiliwili/source/activity/dlna_activity.o
+[ 95%] Building CXX object CMakeFiles/wiliwili.dir/wiliwili/source/activity/setting_activity.o
+[ 96%] Building CXX object CMakeFiles/wiliwili.dir/wiliwili/source/utils/config_helper.o
+[ 97%] Building CXX object CMakeFiles/wiliwili.dir/wiliwili/source/view/mpv_core.o
+[ 97%] Building CXX object CMakeFiles/wiliwili.dir/bilipocket/source/ui/qr_helper.o
+[ 98%] Building CXX object CMakeFiles/wiliwili.dir/bilipocket/source/ui/ui_kit.o
+[100%] Linking CXX executable wiliwili.elf
+make[3]: Leaving directory '/data/cmake-build-switch'
+[100%] Built target wiliwili
+make[3]: Entering directory '/data/cmake-build-switch'
+make[3]: Leaving directory '/data/cmake-build-switch'
+make[3]: Entering directory '/data/cmake-build-switch'
+Visiting directories...
+Calculating metadata...
+Writing /data/cmake-build-switch/resources/.gitignore to RomFS image...
+Writing /data/cmake-build-switch/resources/font/emoji.ttf to RomFS image...
+Writing /data/cmake-build-switch/resources/font/switch_icons.ttf to RomFS image...
+Writing /data/cmake-build-switch/resources/i18n/en-US/hints.json to RomFS image...
+Writing /data/cmake-build-switch/resources/i18n/en-US/wiliwili.json to RomFS image...
+Writing /data/cmake-build-switch/resources/i18n/it/hints.json to RomFS image...
+Writing /data/cmake-build-switch/resources/i18n/it/wiliwili.json to RomFS image...
+Writing /data/cmake-build-switch/resources/i18n/ja-RYU/hints.json to RomFS image...
+Writing /data/cmake-build-switch/resources/i18n/ja-RYU/wiliwili.json to RomFS image...
+Writing /data/cmake-build-switch/resources/i18n/ja/hints.json to RomFS image...
+Writing /data/cmake-build-switch/resources/i18n/ja/wiliwili.json to RomFS image...
+Writing /data/cmake-build-switch/resources/i18n/ko/hints.json to RomFS image...
+Writing /data/cmake-build-switch/resources/i18n/ko/wiliwili.json to RomFS image...
+Writing /data/cmake-build-switch/resources/i18n/zh-Hans/hints.json to RomFS image...
+Writing /data/cmake-build-switch/resources/i18n/zh-Hans/wiliwili.json to RomFS image...
+Writing /data/cmake-build-switch/resources/i18n/zh-Hant/hints.json to RomFS image...
+Writing /data/cmake-build-switch/resources/i18n/zh-Hant/wiliwili.json to RomFS image...
+Writing /data/cmake-build-switch/resources/icon/bilibili_video.png to RomFS image...
+Writing /data/cmake-build-switch/resources/icon/icon.jpg to RomFS image...
+Writing /data/cmake-build-switch/resources/icon/icon.png to RomFS image...
+Writing /data/cmake-build-switch/resources/icon/logo.gif to RomFS image...
+Writing /data/cmake-build-switch/resources/icon/logo.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/backup/wifi_0_dark.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/backup/wifi_0_light.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/backup/wifi_1_dark.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/backup/wifi_1_light.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/backup/wifi_2_dark.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/backup/wifi_2_light.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/backup/wifi_3_dark.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/backup/wifi_3_light.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/battery_back_dark.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/battery_back_light.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/cursor.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/ethernet_dark.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/ethernet_light.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/wifi_0_dark.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/wifi_0_light.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/wifi_1_dark.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/wifi_1_light.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/wifi_2_dark.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/wifi_2_light.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/wifi_3_dark.png to RomFS image...
+Writing /data/cmake-build-switch/resources/img/sys/wifi_3_light.png to RomFS image...
+Writing /data/cmake-build-switch/resources/material/LICENSE.txt to RomFS image...
+Writing /data/cmake-build-switch/resources/material/MaterialIcons-Regular.ttf to RomFS image...
+Writing /data/cmake-build-switch/resources/nsp_forwarder.nsp to RomFS image...
+Writing /data/cmake-build-switch/resources/opencc/STCharacters.ocd2 to RomFS image...
+Writing /data/cmake-build-switch/resources/opencc/STPhrases.ocd2 to RomFS image...
+Writing /data/cmake-build-switch/resources/opencc/TWPhrases.ocd2 to RomFS image...
+Writing /data/cmake-build-switch/resources/opencc/TWVariants.ocd2 to RomFS image...
+Writing /data/cmake-build-switch/resources/opencc/s2t.json to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/22-coin-ani-small.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/22-coin-ani.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/22_close.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/22_open.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/33-coin-ani-small.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/33-coin-ani.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/33_close.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/33_open.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/danmaku_highlight.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/danmaku_ohh.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/default_avatar.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/empty.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/hint_game_1.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/hint_game_2.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/hint_hbmenu.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/hint_wiliwili.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/icon-eye-16_16.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/icon-eye.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/icon-history.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/icon-quotation.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/net_error.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/playlistbg.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/room-block.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/sorry.png to RomFS image...
+Writing /data/cmake-build-switch/resources/pictures/video-card-bg.png to RomFS image...
+Writing /data/cmake-build-switch/resources/shaders/fill_aa_fsh.dksh to RomFS image...
+Writing /data/cmake-build-switch/resources/shaders/fill_fsh.dksh to RomFS image...
+Writing /data/cmake-build-switch/resources/shaders/fill_vsh.dksh to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/arrow-left-right.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bili-dyn-dispute.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bili-dyn-topic.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-add.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-cast.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-coin-active.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-coin.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-collection-active.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-collection.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-danmu-setting.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-danmu-switch-off.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-danmu-switch-on.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-delete.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-disliked-active.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-disliked.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-fullpage.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-fullscreen-off.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-fullscreen.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-liked-active.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-liked.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-new-pause-state.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-new-play-state.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-pause.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-play.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-re-play.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-replay-grey.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-replay.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-reply.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-setting.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-share.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-sort.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-thumb.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-volume-off.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/bpx-svg-sprite-volume.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/charging-icon.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/cn.xfangfang.wiliwili.s.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/cn.xfangfang.wiliwili.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/comment-agree-active.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/comment-agree-grey.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/comment-disagree-active.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/comment-disagree-grey.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/comment-forward-grey.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/comment-replay-grey.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/header-search-dark.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/header-search.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/history-carplay.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/history-ipad.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/history-pc.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/history-phone.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/history-tv.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/history-voice.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-dynamic-activate.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-dynamic-hollow.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-dynamic.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-home-activate.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-home.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-inbox-activate.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-inbox.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-man.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-mine-activate.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-mine.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-setting-activate.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-setting.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-space-activate.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-space.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-sprite-info.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-sprite-tips.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-test.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-uid.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/ico-woman.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/play-circle-video.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/player-lock.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/player-unlock.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/rate-crown-copper.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/rate-crown-gold.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/rate-crown-iron.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/rate-crown-sliver.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/setting_about.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/setting_about_active.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/setting_github.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/setting_github_active.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/setting_others.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/setting_others_active.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/setting_play.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/setting_play_active.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/setting_tools.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/setting_tools_active.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/setting_ui.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/setting_ui_active.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/share-dynamic.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/share-qq.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/share-qzone.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/share-tieba.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/share-wechat.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/share-weibo.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/sun-fill.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/sun-line.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/test.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/user-lv0.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/user-lv1.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/user-lv2.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/user-lv3.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/user-lv4.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/user-lv5.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/user-lv6.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/user-lv6p.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/user-up.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/video-card-bg.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-agree-dark.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-agree.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-bookmark.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-coin-dark.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-coin.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-favorite-dark.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-favorite.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-forbidden.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-history-grey.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-history.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-people-grey.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-people.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-qrcode-dark.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-qrcode.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-time-grey.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-time.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-up.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-video-danmaku-grey.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-video-danmaku.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-video-play-count-grey.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/svg/widget-video-play-count.svg to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/activity/gallery_activity.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/activity/hint_activity.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/activity/live_player_activity.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/activity/main.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/activity/pgc_index_activity.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/activity/player_activity.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/activity/search_activity.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/activity/search_activity_tv.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/activity/setting_activity.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/activity/video_activity.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/dynamic_card_action.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/dynamic_detail.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/dynamic_tab.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/home_bangumi.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/home_cinema.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/home_hots.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/home_hots_all.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/home_hots_history.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/home_hots_rank.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/home_hots_weekly.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/home_live.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/home_live_area.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/home_recommends.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/home_tab.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/inbox_chat.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/inbox_feed.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/inbox_view.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/latest_update.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/mine_bangumi.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/mine_bangumi_anime.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/mine_bangumi_series.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/mine_collection.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/mine_collection_video_list.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/mine_history.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/mine_later.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/mine_qr_login.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/mine_tab.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/player_coin.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/player_coin_psv.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/player_collection.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/player_comment_action.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/player_comment_action_dynamic.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/player_comment_action_dynamic_sm.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/player_danmaku_setting.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/player_dlna_search.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/player_evaluate.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/player_setting.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/player_single_comment.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/player_single_comment_dynamic.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/search_bangumi.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/search_cinema.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/search_history.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/search_hots.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/search_order.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/search_tab.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/search_video.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/season_evaluate.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/setting_network.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/settings_about.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/settings_hot_keys.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/settings_tutorial_error.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/settings_tutorial_font.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/share_box.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/share_dialog.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/space_tab.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/fragment/test_rumble.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/button_close.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/collection_list_cell.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/dynamic_card.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/feed_card.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/grid_dropdown.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/grid_radio_cell.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/hots_card.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/inbox_msg.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/inbox_user.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/live_danmaku_item.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/player_quality_cell.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/raw_video_view.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/recycling_grid.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/season_header_cell.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/season_item_cell.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/season_ugc_header_cell.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/up_user_small.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/user_info.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/user_info_dynamic.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/user_info_dynamic_all.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/video_card.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/video_card_collection.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/video_card_dynamic.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/video_card_history.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/video_card_live.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/video_card_pgc.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/video_card_pgc_more.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/video_card_rank.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/video_card_rank_pgc.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/video_card_related.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/video_card_search_pgc.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/video_card_series.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/video_comment.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/video_profile.xml to RomFS image...
+Writing /data/cmake-build-switch/resources/xml/views/video_view.xml to RomFS image...
+make[3]: Leaving directory '/data/cmake-build-switch'
+[100%] Built target wiliwili.nro
+make[2]: Leaving directory '/data/cmake-build-switch'
+make[1]: Leaving directory '/data/cmake-build-switch'
+make: Leaving directory '/data/cmake-build-switch'
+=== exit 0 ===
+nro BiliPocket-v2.1.1.nro 35204329 bytes, md5 76077564ec66a403ffd2d0f083a7340e
+nsp 232664 bytes
