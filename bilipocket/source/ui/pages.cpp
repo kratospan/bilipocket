@@ -1,4 +1,6 @@
+#include <borealis/core/thread.hpp>
 #include "ui/pages.hpp"
+#include "view/qr_image.hpp"
 
 #include <borealis.hpp>
 #include <string>
@@ -223,9 +225,21 @@ View* MeActivity::createContentView() {
         if (status) status->setText("正在获取二维码…");
         api::loginQr([this](const std::string& url, const std::string& key) {
             brls::sync([this, url, key]() {
-                if (status) {
-                    status->setText("二维码链接：" + url + "\n刷新检查 key：" + key.substr(0, 12) + "…");
-                    status->setFontSize(13);
+                loginKey = key;
+                if (!qr) {
+                    qr = new QRImage();
+                    qr->setWidth(200);
+                    qr->setHeight(200);
+                    qr->setMarginTop(16);
+                    qr->setQRMainColor(nvgRGB(0, 0, 0));
+                    qr->setQRBackgroundColor(nvgRGB(0xFF, 0xFF, 0xFF));
+                    if (infoBox) infoBox->addView(qr);
+                }
+                qr->setImageFromQRContent(url);
+                if (status) status->setText("请使用「哔哩哔哩」客户端扫码登录");
+                if (!polling) {
+                    polling = true;
+                    startPoll();
                 }
             });
         }, [this](const std::string& e, int) {
@@ -296,6 +310,37 @@ void MeActivity::load() {
     }, [this](const std::string&, int) {
         brls::sync([this]() {
             if (status) status->setText("未登录状态下，收藏 / 历史接口会返回空");
+        });
+    });
+}
+
+void MeActivity::startPoll() {
+    if (!polling || loginKey.empty()) return;
+    api::loginPoll(loginKey, [this](int info) {
+        brls::sync([this, info]() {
+            if (!polling) return;
+            if (info == (int)bilibili::LoginInfo::SUCCESS) {
+                polling = false;
+                if (qr) qr->setImageFromQRContent("");
+                if (status) status->setText("登录成功，正在读取账号信息…");
+                load();
+                return;
+            }
+            if (info == (int)bilibili::LoginInfo::NEED_SCAN) {
+                if (status) status->setText("请使用「哔哩哔哩」客户端扫码登录");
+            } else if (info == (int)bilibili::LoginInfo::NEED_CONFIRM) {
+                if (status) status->setText("已在手机确认，正在登录…");
+            } else {
+                polling = false;
+                if (qr) qr->setImageFromQRContent("");
+                if (status) status->setText("二维码已失效，请点「获取登录二维码」重试");
+                return;
+            }
+            brls::Threading::delay(2000, [this]() { this->startPoll(); });
+        });
+    }, [this](const std::string&, int) {
+        brls::sync([this]() {
+            if (polling) brls::Threading::delay(3000, [this]() { this->startPoll(); });
         });
     });
 }

@@ -1,4 +1,4 @@
-name: Build wiliwili Switch
+name: Build BiliPocket Switch
 
 on:
   push:
@@ -7,6 +7,10 @@ on:
 
 permissions:
   contents: write
+
+env:
+  APP_NAME: BiliPocket
+  APP_VERSION: 2.0.0
 
 jobs:
   build-switch:
@@ -27,12 +31,13 @@ jobs:
       - name: Collect
         if: always()
         run: |
-          find . -name "wiliwili.nro" -ls || true
-          NRO=$(find . -name "wiliwili.nro" | head -1)
+          find . -name "*.nro" -ls || true
+          NRO=$(find . -name "*.nro" ! -path "*ciout*" | head -1)
           if [ -n "$NRO" ]; then
-            cp "$NRO" ./wiliwili.nro
-            ls -l wiliwili.nro
-            echo "nro $(stat -c %s wiliwili.nro) bytes, md5 $(md5sum wiliwili.nro | cut -d" " -f1)" | tee -a ciout.log
+            OUT="${APP_NAME}-v${APP_VERSION}.nro"
+            cp "$NRO" "./$OUT"
+            ls -l "$OUT"
+            echo "nro $OUT $(stat -c %s "$OUT") bytes, md5 $(md5sum "$OUT" | cut -d" " -f1)" | tee -a ciout.log
           else
             echo "NO NRO FOUND" | tee -a ciout.log
           fi
@@ -51,7 +56,7 @@ jobs:
           git config user.email "ci@local"
           git checkout -B ciout
           git add -f ciout.log || true
-          if [ -f wiliwili.nro ]; then git add -f wiliwili.nro; fi
+          for f in *.nro; do [ -f "$f" ] && git add -f "$f"; done
           if [ -f nsp_forwarder.nsp ]; then git add -f nsp_forwarder.nsp; fi
           git commit -m "ci build ${GITHUB_SHA::7}" || true
           git remote -v

@@ -5,6 +5,8 @@
 
 #include "ui/home.hpp"
 
+class QRImage;
+
 namespace bp {
 
 class PartitionActivity : public brls::Activity {
@@ -54,8 +56,12 @@ public:
 
 private:
     void load();
+    void startPoll();
     brls::Box* infoBox  = nullptr;
     brls::Label* status = nullptr;
+    QRImage* qr         = nullptr;
+    std::string loginKey;
+    bool polling = false;
 };
 
 class SearchActivity : public brls::Activity {
